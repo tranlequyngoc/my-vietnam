@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B3A38"/>
+      <stop offset=".55" stop-color="#1D6B58"/>
+      <stop offset="1" stop-color="#C5A15B"/>
+    </linearGradient>
+    <linearGradient id="f" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#06232A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#04171C" stop-opacity=".72"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#g)"/>
+  <circle cx="650" cy="120" r="58" fill="#F6D9A6" opacity=".35"/>
+  <path d="M0 405 120 300l85 58 95-95 115 102 110-78 120 90 155-55v198H0Z" fill="#0A322E" opacity=".62"/>
+  <path d="M0 445c110-45 180 16 268-12s150-55 236-28 190 36 296 4v111H0Z" fill="#04171C" opacity=".62"/>
+  <rect y="360" width="800" height="160" fill="url(#f)"/>
+  <text x="42" y="462" fill="#FFFDF6" font-family="Georgia,serif" font-size="34" letter-spacing="6">My VIETNAM</text>
+  <text x="44" y="488" fill="#F3D39E" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">ẢNH ĐANG CẬP NHẬT</text>
+</svg>

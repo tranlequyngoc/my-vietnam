@@ -364,3 +364,28 @@ body::before{display:none}
 @media (min-width:1280px){
   .map-tools{display:none}
 }
+
+/* Khi mở một tỉnh: ẩn hero/bộ lọc để ảnh tỉnh không bị chồng; đóng hub thì hiện lại. */
+.hero,.filters{transition:none!important}
+body.unit-focus .hero,
+body.unit-focus .filters{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(10px);transition:none!important}
+@media (max-width:900px){
+  body.unit-focus .filters{display:none}
+}
+
+/* Hai quần đảo: luôn hiện nhãn trên bản đồ */
+#vnMap .map-caption{opacity:0}
+#vnMap .island-label{
+  opacity:1;fill:#F6D99F;font-size:8px;font-weight:800;letter-spacing:.4px;
+  paint-order:stroke;stroke:rgba(3,16,20,.88);stroke-width:2.2px;stroke-linejoin:round;
+  text-anchor:middle;pointer-events:none;
+}
+#vnMap .island-label.island-sub{fill:rgba(255,255,255,.78);font-size:5.8px;font-weight:500;letter-spacing:.2px;stroke-width:1.6px}
+#vnMap .island-area{
+  fill:rgba(231,193,132,.08);stroke:rgba(243,211,158,.62);stroke-width:.8;
+  stroke-dasharray:3 2.4;vector-effect:non-scaling-stroke;
+}
+#vnMap .archipelago .island{fill:rgba(243,211,158,.22);stroke:rgba(255,235,190,.9);stroke-width:.8}
+
+/* Ảnh lỗi → ảnh dự phòng, không hiện icon vỡ */
+img.img-fallback{object-fit:cover;background:#0B3A38}

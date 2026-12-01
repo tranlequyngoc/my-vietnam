@@ -38,6 +38,7 @@ $MYVIETNAM_DATA_DIR/
   notifications/notifications.json
   music/music.json
   music/uploads/
+  review-queue/docx-images/   # ảnh cẩm nang DOCX (không bắt buộc; thiếu sẽ dùng ảnh dự phòng)
 ```
 
 Server kiểm tra quyền ghi lúc khởi động và dừng nếu thư mục không ghi được. Sao lưu định kỳ toàn bộ thư mục này (có thể nén + mã hoá).

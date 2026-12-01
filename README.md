@@ -26,10 +26,12 @@ node server.js               # http://127.0.0.1:8788/
 - Hover: nổi khối, viền trắng, thẻ xem nhanh (tên đơn vị, loại hình, nhiệt độ trung bình, “hình thành từ”).
 - Bộ lọc theo chủ đề (Di sản · Chữa lành · Săn mây · Ẩm thực · Biển đảo · Check-in) lọc theo tag của đơn vị;
   tìm kiếm tỉnh cũ, đơn vị mới, điểm nổi tiếng, món ăn.
+- Hiển thị rõ **QĐ. Hoàng Sa** và **QĐ. Trường Sa** bằng cụm đảo, vùng đứt nét và nhãn “vị trí ước lược”; nhãn luôn hiện trên bản đồ toàn quốc.
 
 ### 2. Destination Hub của đơn vị
 - Tên đơn vị, loại hình (Tỉnh / Thành phố trực thuộc TW), **hình thành từ những tỉnh nào**,
   giới thiệu, tag, nút nghe âm thanh vùng đất.
+- Khi mở tỉnh, hero và bộ lọc tạm ẩn để ảnh tỉnh không bị chồng; đóng hub thì hiện lại. Chỉ dùng **một ảnh đại diện** cho tỉnh, không lặp dải thumbnail.
 - **Thời điểm nên đi · Lưu ý thực tế** (nguồn: cẩm nang PDF).
 - **Khu vực & điểm nổi tiếng** (255 mục trên toàn quốc), **gợi ý check-in**, **ẩm thực & đặc sản**.
 - Ghim địa danh chi tiết gộp từ mọi tỉnh cũ trong đơn vị (tối đa 9 ghim, phân màu theo nhóm:
@@ -104,6 +106,7 @@ concept, mẹo tránh đông) · Ăn gì quanh đây · 3 nút hành động (l�
 ### 12. Ảnh khi rê chuột lên tỉnh thành
 - Tooltip bản đồ hiển thị **ảnh + tên + vùng + nhiệt độ + tag** của đơn vị.
 - Ảnh lấy theo thứ tự: ảnh thắng cảnh trong đơn vị → ảnh đơn vị (`img/units/`) → ảnh minh hoạ nền.
+- Ảnh cẩm nang lấy từ `data/review-queue/docx-images` (chỉ file ảnh được phục vụ); ảnh lỗi tự thay bằng `img/photo-fallback.svg`, không hiện icon vỡ.
 
 ### 13. CMS quản trị bài đăng (3.0)
 - Chạy `node server.js` → mở `http://127.0.0.1:8788/admin/cms.html`.

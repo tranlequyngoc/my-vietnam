@@ -1,15 +1,16 @@
 /* Service Worker — My VIETNAM 2.0 (K1 Offline Explorer)
    Chiến lược: cache-first cho tài nguyên tĩnh; network-first cho điều hướng HTML.
    Bản demo cache lõi + gói offline do người dùng chọn tải. */
-const CACHE_NAME = 'myvietnam-v2-' + '20261201d';
+const CACHE_NAME = 'myvietnam-v2-' + '20261202d';
 const CORE_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './css/style.css?v=12',
   './css/features.css?v=42',
-  './css/home-2026.css?v=13',
+  './css/home-2026.css?v=17',
   './css/auth.css?v=1',
   './img/icon.svg',
+  './img/photo-fallback.svg',
   './video/hero-intro.mp4',
   './js/map-data.js?v=8',
   './js/data-core.js?v=8',
@@ -25,8 +26,9 @@ const CORE_ASSETS = [
   './js/photos.js?v=9',
   './js/audio.js?v=8',
   './js/music.js?v=14',
-  './js/app.js?v=31',
+  './js/app.js?v=33',
   './js/auth.js?v=1',
+  './js/img-fallback.js?v=1',
   './js/chat.js?v=20',
   './js/qr.js?v=12',
   './js/passport2.js?v=13',

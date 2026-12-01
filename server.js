@@ -269,6 +269,15 @@ function safeStatic(urlPath) {
   try { clean = decodeURIComponent(urlPath.split('?')[0]); } catch (e) { return null; }
   clean = clean.replace(/\\/g, '/');
   if (clean === '/') return path.join(ROOT, 'index.html');
+  /* Ảnh cẩm nang DOCX nằm trên vùng dữ liệu bền vững (có thể là volume riêng). */
+  if (clean.startsWith('/data/review-queue/docx-images/')) {
+    if (!/\.(jpe?g|png|webp|avif)$/i.test(clean)) return null;
+    const base = path.join(DATA_ROOT, 'review-queue', 'docx-images');
+    const absImg = path.normalize(path.join(ROOT, clean.replace(/^\/data\//, 'data/')));
+    const absVol = path.normalize(path.join(DATA_ROOT, clean.replace(/^\/data\/review-queue\/docx-images\//, 'review-queue/docx-images/')));
+    if (absVol.startsWith(base + path.sep)) return absVol;
+    return absImg.startsWith(base + path.sep) ? absImg : null;
+  }
   const abs = path.normalize(path.join(ROOT, clean));
   if (!abs.startsWith(ROOT + path.sep)) return null;
   const rel = '/' + path.relative(ROOT, abs).replace(/\\/g, '/');

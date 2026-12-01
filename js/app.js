@@ -224,8 +224,8 @@
   }
 
   const ISLANDS = [
-    { lo: 110.8, la: 16.45, label: 'QĐ. HOÀNG SA', sub: 'Đà Nẵng · Việt Nam', dots: 4 },
-    { lo: 112.2, la: 10.7,  label: 'QĐ. TRƯỜNG SA', sub: 'Khánh Hoà · Việt Nam', dots: 6 }
+    { lo: 110.8, la: 16.45, label: 'QĐ. HOÀNG SA', sub: 'Việt Nam · vị trí ước lược', dots: 6, rx: 18, ry: 12 },
+    { lo: 112.2, la: 10.7,  label: 'QĐ. TRƯỜNG SA', sub: 'Việt Nam · vị trí ước lược', dots: 8, rx: 27, ry: 16 }
   ];
 
   const FULL = { x: B[0] - 10, y: B[1] - 10, w: (B[2] - B[0]) + 190, h: (B[3] - B[1]) + 20 };
@@ -297,14 +297,18 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
     const isl = el('g', { class: 'islands' }, svg);
     ISLANDS.forEach((is) => {
       const cx = lonToX(is.lo), cy = latToY(is.la);
+      const g = el('g', { class: 'archipelago' }, isl);
+      el('title', {}, g).textContent = is.label + ' — ' + is.sub;
+      el('ellipse', { class: 'island-area', cx, cy, rx: is.rx, ry: is.ry }, g);
       for (let i = 0; i < is.dots; i++) {
         const a = (i / is.dots) * Math.PI * 2;
-        const rr = 9 + (i % 3) * 6;
-        el('ellipse', { class: 'island', cx: cx + Math.cos(a) * rr, cy: cy + Math.sin(a) * rr * 0.7, rx: 2.4 + (i % 2), ry: 1.6 + (i % 2) * 0.6 }, isl);
+        const rr = 7 + (i % 4) * 5;
+        el('ellipse', { class: 'island', cx: cx + Math.cos(a) * rr, cy: cy + Math.sin(a) * rr * 0.65, rx: 2.2 + (i % 2), ry: 1.5 + (i % 2) * 0.5 }, g);
       }
-      el('path', { class: 'island', d: `M${cx - 4} ${cy - 4}h8M${cx} ${cy - 8}v8` }, isl);
-      el('text', { class: 'island-label', x: cx, y: cy + 24 }, isl).textContent = is.label;
-      el('text', { class: 'island-label', x: cx, y: cy + 33, 'font-size': '5', opacity: '.7' }, isl).textContent = is.sub;
+      el('path', { class: 'island', d: `M${cx - 3.5} ${cy - 3.5}h7M${cx} ${cy - 7}v7` }, g);
+      const labelY = is.la < 12 ? cy - is.ry - 22 : cy + is.ry + 11;
+      el('text', { class: 'island-label', x: cx, y: labelY }, g).textContent = is.label;
+      el('text', { class: 'island-label island-sub', x: cx, y: labelY + 8 }, g).textContent = is.sub;
     });
 
     const cmp = el('g', { transform: `translate(${lonToX(113.4)},${latToY(20.4)})`, opacity: '.6' }, svg);
@@ -697,6 +701,7 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
 
   function clearRegion(keepCamera) {
     state.region = null;
+    document.body.classList.remove('unit-focus');
     if (window.Music && window.Music.clearUnit) window.Music.clearUnit();
     setRegionDim(null);
     renderPois(null);
@@ -720,6 +725,7 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
   }
 
   function openRegion(region) {
+    document.body.classList.remove('unit-focus');
     hideSpotlight();
     const info = REGION_INFO[region];
     if (!info) return;
@@ -729,6 +735,7 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
 
     // thoát khỏi đơn vị đang mở (nếu có) nhưng giữ camera theo miền
     state.unit = null;
+    document.body.classList.remove('unit-focus');
     MAP.provinces.forEach((p) => provEls[p.id].classList.remove('is-active'));
     if (pinLayer) pinLayer.innerHTML = '';
     if (routeLayer) routeLayer.innerHTML = '';
@@ -965,6 +972,7 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
     // đơn vị khác miền đang khám phá → bỏ chế độ miền, nhưng giữ camera
     if (state.region && state.region !== u.region) clearRegion(true);
     state.unit = key;
+    document.body.classList.add('unit-focus');
     hideTip();
     hidePoiCard();
     setPoiVisible(false);
@@ -1002,13 +1010,6 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
         <p class="hub-nick">Hình thành từ: ${u.formedFrom.map((x) => `<span class="pill-soft">${esc(x)}</span>`).join(' ')}</p>
         <p class="hub-slogan">${esc(u.intro)}</p>
         <div class="hub-tags">${(u.tags || []).map((k) => `<span>${esc(k)}</span>`).join('')}</div>
-        ${shots.length ? `
-        <div class="hub-shots">
-          <span class="hub-shots-label">Ảnh thắng cảnh trong đơn vị · ${shots.length}</span>
-          <div class="shot-strip">
-            ${shots.slice(0, 6).map((l) => `<button class="shot-thumb" data-photo="${l.slug}" title="${esc(l.name)}"><img src="${esc(l.thumb)}" alt="${esc(l.name)}" loading="lazy"></button>`).join('')}
-          </div>
-        </div>` : ''}
         <button class="hub-sound" data-sound="${esc((DATA[(u.paths || [])[0]] || {}).sound || 'wave')}">
           <span class="snd">${state.soundOn ? '❚❚' : '▶'}</span> Nghe âm thanh vùng đất
         </button>
@@ -1095,6 +1096,7 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
     stage.classList.remove('hub-open');
     $('#hero').classList.remove('is-hidden');
     state.unit = null;
+    document.body.classList.remove('unit-focus');
     MAP.provinces.forEach((p) => provEls[p.id].classList.remove('is-active'));
     if (pinLayer) pinLayer.innerHTML = '';
     if (routeLayer) routeLayer.innerHTML = '';
@@ -1162,11 +1164,12 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
     const cat = CATS[x.cat] || CATS['di-san'];
     const next = (i + 1) % items.length;
     const ph = PHOTOS.photoFor ? PHOTOS.photoFor(x.name) : null;
-    const unitShots = PHOTOS.unitPhotos(key).filter((s) => !ph || s.slug !== ph.slug).slice(0, 5);
+    const unitPhotos = PHOTOS.unitPhotos(key);
+    const cover = ph || unitPhotos[0] || (window.UnitPhotos && window.UnitPhotos[key]) || null;
 
     sheet.innerHTML = `
       <button class="sheet-close" data-close-modal aria-label="Đóng">✕</button>
-      <div class="sheet-cover ${ph ? 'has-photo' : ''}" ${ph ? `style="--cover:${cssUrl(ph.img)}"` : ''}>
+      <div class="sheet-cover ${cover ? 'has-photo' : ''}" ${cover ? `style="--cover:${cssUrl(cover.img || cover.thumb || cover)}"` : ''}>
         <div class="crumb">${[u.name, d.name, cat.label]
           .filter((v, i, arr) => v && arr.indexOf(v) === i)
           .map(esc).join(' <span style="opacity:.45">/</span> ')}</div>
@@ -1177,17 +1180,12 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
           <span>Thời lượng: ${esc(x.duration)}</span>
           <span>Vé: ${esc(confValue(x, 'ticket', x.ticket))}</span>
         </div>
-        ${ph ? `<span class="cover-credit">Ảnh minh hoạ: ${esc(ph.name)} · ${esc(ph.credit || 'Wikimedia Commons')}</span>` : ''}
+        ${cover ? `<span class="cover-credit">Ảnh minh hoạ: ${esc(cover.name || u.name)} · ${esc(cover.credit || 'Wikimedia Commons')}</span>` : ''}
       </div>
       <div class="sheet-body">
         <section class="sec">
           <div class="sec-head"><span class="sec-ico">01</span><h3>Câu chuyện & Giá trị</h3></div>
           <p>${esc(x.story)}</p>
-          ${unitShots.length ? `
-          <div class="shot-strip shot-strip--wide">
-            ${unitShots.map((s) => `<button class="shot-thumb" data-photo="${s.slug}" title="${esc(s.name)}"><img src="${esc(s.thumb)}" alt="${esc(s.name)}" loading="lazy"></button>`).join('')}
-          </div>
-          <p class="strip-note">Thắng cảnh khác trong ${esc(u.name)} — bấm để xem ảnh & hồ sơ</p>` : ''}
         </section>
 
         <section class="sec">
