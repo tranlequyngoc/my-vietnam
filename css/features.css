@@ -1362,3 +1362,8 @@ body.intro-playing{overflow:hidden}
   z-index:0;opacity:.68;pointer-events:none;
   filter:saturate(.85) brightness(.82);transition:none;
 }
+
+/* Logo mới trong các overlay */
+img.disc-logo{width:30px;height:26px;object-fit:contain;display:block;background:#FFFDF6;border-radius:7px;padding:2px}
+img.story-brand-logo{width:44px;height:36px;object-fit:contain;display:block;background:#FFFDF6;border-radius:9px;padding:2px}
+img.ag-logo{width:48px;height:42px;object-fit:contain;display:block}

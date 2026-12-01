@@ -233,7 +233,7 @@
 
     card().innerHTML = `
       <header class="disc-head">
-        <div class="disc-eyebrow"><span class="disc-mark">VN</span> Vietnam Discovery</div>
+        <div class="disc-eyebrow"><img class="disc-logo" src="img/logo-mark.png" alt="My VIETNAM"> Vietnam Discovery</div>
         <button class="disc-x" data-disc-close aria-label="Đóng">✕</button>
       </header>
       <div class="disc-bar"><i style="width:${pct}%"></i></div>
@@ -315,7 +315,7 @@
 
     card().innerHTML = `
       <header class="disc-head">
-        <div class="disc-eyebrow"><span class="disc-mark">VN</span> Vietnam Discovery</div>
+        <div class="disc-eyebrow"><img class="disc-logo" src="img/logo-mark.png" alt="My VIETNAM"> Vietnam Discovery</div>
         <button class="disc-x" data-disc-close aria-label="Đóng">✕</button>
       </header>
       <div class="disc-body disc-body--result">

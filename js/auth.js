@@ -64,7 +64,7 @@
       <div class="auth-backdrop" data-auth-close></div>
       <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
         <button class="auth-x" type="button" data-auth-close aria-label="Đóng">✕</button>
-        <div class="auth-brand"><span class="auth-mark">VN</span><span><strong>My VIETNAM</strong><small>Tài khoản hành trình</small></span></div>
+        <div class="auth-brand"><img class="auth-mark" src="img/logo-mark.png" alt="My VIETNAM"><span><strong>My VIETNAM</strong><small>Tài khoản hành trình</small></span></div>
         <h2 id="authTitle">Đăng nhập</h2>
         <p class="auth-reason" id="authReason" hidden></p>
         <div class="auth-tabs" id="authTabs">

@@ -29,7 +29,7 @@
     modal.innerHTML = `
       <form class="ag-card" id="agForm" autocomplete="off">
         <button class="ag-close" type="button" aria-label="Đóng" id="agClose">✕</button>
-        <div class="ag-brand"><span>VN</span><div><strong>My VIETNAM</strong><small>Admin access</small></div></div>
+        <div class="ag-brand"><img class="ag-logo" src="img/logo-mark.png" alt="My VIETNAM"><div><strong>My VIETNAM</strong><small>Admin access</small></div></div>
         <h2>Khu vực quản trị</h2>
         <p>Nhập mã quản trị để mở CMS. Mã được xác thực ở máy chủ, không lưu trong JavaScript phía client.</p>
         <label for="agPass">Mã quản trị</label>

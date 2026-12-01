@@ -94,7 +94,7 @@
       <header class="story-top">
         <button class="story-close" data-story-close aria-label="Thoát câu chuyện">✕ Thoát</button>
         <div class="story-brand">
-          <span class="story-brand-mark">VN</span>
+          <img class="story-brand-logo" src="img/logo-mark.png" alt="My VIETNAM">
           <span class="story-brand-text">Vietnam Story<small>Bản đồ kể chuyện</small></span>
         </div>
         <div class="story-dots" data-story-dots></div>

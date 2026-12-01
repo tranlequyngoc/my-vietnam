@@ -4,6 +4,8 @@
 được tải về để trang chạy được cả khi offline. Từng ảnh giữ nguyên giấy phép của tác giả gốc.
 Khi dùng lại cho mục đích công khai, hãy giữ dòng ghi công dưới đây.
 
+- **Logo My VIETNAM** — thiết kế do người dùng cung cấp (`img/logo-full.png`, `img/logo-mark.png`); dùng cho nhận diện website, không phải tư liệu lịch sử.
+
 - **Đỉnh Fansipan** — Christophe95 · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Ho%C3%A0ng_Li%C3%AAn_S%C6%A1n_mountains_04.jpg
 - **Đèo Mã Pí Lèng** — NKSTTSSHNVN · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:%C4%90%C3%A8o_M%C3%A3_P%C3%AD_L%C3%A8ng_2022.jpg
 - **Cột cờ Lũng Cú** — Leminhel at Vietnamese Wikipedia · Public domain · https://commons.wikimedia.org/wiki/File:C%E1%BB%99t_c%E1%BB%9D_L%C5%A9ng_C%C3%BA.JPG

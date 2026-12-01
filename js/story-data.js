@@ -130,7 +130,7 @@
   }
 
   function chapterImage(pool, i) {
-    if (!pool.length) return { img: 'img/icon.svg', credit: '' };
+    if (!pool.length) return { img: 'img/logo-mark.png', credit: '' };
     const p = pool[i % pool.length];
     return { img: p.img, credit: p.credit || 'Wikimedia Commons', name: p.name };
   }

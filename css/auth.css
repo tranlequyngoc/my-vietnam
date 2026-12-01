@@ -72,3 +72,6 @@ body.auth-open{overflow:hidden}
   .auth-card h2{font-size:26px}
   .nav-btn--account .nav-label{display:none}
 }
+
+/* Logo mới */
+img.auth-mark{width:48px;height:40px;object-fit:contain;background:transparent;box-shadow:none;border-radius:0}
