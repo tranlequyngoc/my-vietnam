@@ -1,0 +1,74 @@
+/* My VIETNAM — tài khoản người dùng */
+.auth-overlay{
+  position:fixed;inset:0;z-index:420;display:grid;place-items:center;
+  padding:clamp(12px,4vw,36px);
+}
+.auth-overlay[hidden]{display:none}
+.auth-backdrop{position:absolute;inset:0;background:rgba(2,14,18,.72);backdrop-filter:blur(8px)}
+.auth-card{
+  position:relative;width:min(430px,100%);max-height:92dvh;overflow:auto;
+  padding:26px 26px 22px;border-radius:24px;
+  background:linear-gradient(160deg,#FFFDF7,#F3EDE0);
+  color:#163A31;border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 36px 90px rgba(0,8,12,.55);
+  animation:authIn .28s cubic-bezier(.22,.61,.36,1);
+}
+@keyframes authIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.auth-x{
+  position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;
+  border:1px solid #E0D6C3;background:#fff;color:#3A4A43;font-size:12px;
+}
+.auth-x:hover{background:#163A31;color:#fff;border-color:#163A31}
+.auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.auth-mark{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#2FC49A,#0B6D5C);color:#fff;font-weight:800;font-size:11px;
+  box-shadow:0 8px 19px rgba(11,109,92,.28);
+}
+.auth-brand strong{display:block;font-family:Georgia,serif;font-size:17px;letter-spacing:.2px}
+.auth-brand small{display:block;font-size:8.5px;letter-spacing:1.7px;text-transform:uppercase;color:#87968A;margin-top:2px}
+.auth-card h2{margin:0 0 4px;font-family:Georgia,serif;font-size:30px;line-height:1.05;color:#163A31}
+.auth-reason{margin:0 0 13px;padding:9px 11px;border-radius:10px;background:#F4E6C9;border:1px solid #E7D3A7;color:#73551A;font-size:11px;line-height:1.55}
+.auth-tabs{display:flex;gap:5px;padding:4px;border-radius:999px;background:#EAE2D3;margin:14px 0 16px}
+.auth-tabs button{flex:1;padding:8px 10px;border:0;border-radius:999px;background:transparent;color:#6C7E72;font-size:11px;font-weight:700;transition:.2s}
+.auth-tabs button.is-active{background:#fff;color:#163A31;box-shadow:0 3px 10px rgba(18,60,50,.12)}
+.auth-form{display:flex;flex-direction:column;gap:11px}
+.auth-field{display:flex;flex-direction:column;gap:5px;font-size:9px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:#8B6D37}
+.auth-field[hidden]{display:none}
+.auth-field input{
+  height:42px;padding:0 12px;border-radius:10px;border:1px solid #DDD2BF;background:#fff;
+  color:#163A31;font-size:13px;outline:none;text-transform:none;letter-spacing:0;font-weight:400;
+}
+.auth-field input:focus{border-color:#2B8B6E;box-shadow:0 0 0 3px rgba(43,139,110,.12)}
+.auth-submit{
+  height:44px;border:0;border-radius:999px;margin-top:3px;
+  background:linear-gradient(135deg,#1F7A61,#0C5E4E);color:#fff;font-size:12.5px;font-weight:700;
+  box-shadow:0 12px 26px rgba(12,94,78,.25);transition:.2s;
+}
+.auth-submit:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.auth-submit:disabled{opacity:.6;cursor:default;transform:none}
+.auth-submit--ghost{background:#fff;color:#1F5D4C;border:1px solid #D8CCB8;box-shadow:none}
+.auth-submit--ghost:hover{background:#F1EADF;filter:none}
+.auth-msg{min-height:16px;margin:0;font-size:10.5px;line-height:1.45;color:#A34A2A}
+.auth-account{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.auth-account[hidden]{display:none}
+.auth-account-head{display:flex;align-items:center;gap:11px}
+.auth-account-head>span{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(145deg,#2FC49A,#0B6D5C);color:#fff;font-weight:800;font-size:17px;
+}
+.auth-account-head strong{display:block;font-size:15px;color:#163A31}
+.auth-account-head small{display:block;font-size:11px;color:#7A8B80;margin-top:1px}
+.auth-role{align-self:flex-start;padding:5px 10px;border-radius:999px;background:#E4EFE8;color:#246B50;font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.auth-note{margin:15px 0 0;font-size:9.5px;line-height:1.55;color:#7A887E}
+.nav-btn--account.is-authed{
+  border-color:rgba(243,201,121,.6);background:rgba(243,201,121,.18);color:#FFF6E2;
+}
+.nav-btn--account .nav-ico{font-weight:800}
+body.auth-open{overflow:hidden}
+@media(max-width:520px){
+  .auth-overlay{padding:10px}
+  .auth-card{padding:22px 18px 18px;border-radius:20px}
+  .auth-card h2{font-size:26px}
+  .nav-btn--account .nav-label{display:none}
+}

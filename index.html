@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My VIETNAM — Chạm vào từng miền di sản</title>
+<meta name="description" content="My VIETNAM — nền tảng du lịch tương tác: bản đồ sống, hồ sơ địa danh, cẩm nang check-in, bản đồ ẩm thực và trợ lý AI lập lịch trình.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/features.css?v=42">
+<link rel="stylesheet" href="css/home-2026.css?v=13">
+<link rel="stylesheet" href="css/auth.css?v=1">
+<link rel="prefetch" href="js/data-guides/hue.js?v=5">
+<link rel="prefetch" href="js/data-guides/da-nang.js?v=5">
+<link rel="prefetch" href="js/data-guides/quang-tri.js?v=5">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#123C32">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon.svg">
+</head>
+<body>
+<video class="intro-video" id="introVideo" muted autoplay playsinline preload="auto" aria-hidden="true">
+  <source src="video/hero-intro.mp4" type="video/mp4">
+</video>
+<div class="home-shade" aria-hidden="true"></div>
+
+<!-- ══════════════════════════════ TOP BAR ══════════════════════════════ -->
+<header class="topbar">
+  <a class="brand" href="#" id="brandHome" aria-label="My VIETNAM - về bản đồ">
+    <span class="brand-mark">VN</span>
+    <span class="brand-text">
+      <strong>My <em>VIETNAM</em></strong>
+      <small>Chạm vào từng miền di sản</small>
+    </span>
+  </a>
+
+  <nav class="topnav">
+    <button class="nav-btn" data-action="open-discovery" aria-label="Khám phá">
+      <span class="nav-ico">✦</span><span class="nav-label" data-i18n="nav.discover">Khám phá</span>
+    </button>
+    <button class="nav-btn" data-action="open-story-picker" aria-label="Câu chuyện">
+      <span class="nav-ico">▤</span><span class="nav-label" data-i18n="nav.story">Câu chuyện</span>
+    </button>
+    <button class="nav-btn nav-btn--guide" onclick="window.RichGuide && window.RichGuide.open('hue')" aria-label="Cẩm nang địa phương">
+      <span class="nav-ico">📖</span><span class="nav-label">Cẩm nang</span>
+    </button>
+    <button class="nav-btn" data-action="open-passport" aria-label="Hộ chiếu">
+      <span class="nav-ico">🛂</span><span class="nav-label" data-i18n="nav.passport">Hộ chiếu</span>
+      <span class="pill" id="stampCount">0</span>
+    </button>
+
+    <button class="nav-btn nav-btn--account" id="accountBtn" type="button" aria-label="Đăng nhập hoặc đăng ký">
+      <span class="nav-ico" id="accountIco">◉</span><span class="nav-label" id="accountLabel">Đăng nhập</span>
+    </button>
+    <details class="nav-more">
+      <summary class="nav-btn nav-more-btn" aria-label="Thêm công cụ">
+        <span class="nav-ico">☰</span><span class="nav-label" data-i18n="nav.more">Thêm</span>
+      </summary>
+      <div class="nav-more-menu">
+        <button class="nav-btn" onclick="window.TimeTravel.pick()">
+          <span class="nav-ico">⏳</span> Dòng thời gian
+        </button>
+        <button class="nav-btn" data-action="open-photospot">
+          <span class="nav-ico">📷</span> Góc ảnh
+        </button>
+        <button class="nav-btn" data-action="open-gallery">
+          <span class="nav-ico">🖼️</span> Thắng cảnh
+        </button>
+        <button class="nav-btn" data-action="open-bingo">
+          <span class="nav-ico">🎯</span> Bingo
+        </button>
+        <button class="nav-btn" onclick="window.JourneyCreator.open()">
+          <span class="nav-ico">🧭</span> Lập lịch trình
+        </button>
+        <button class="nav-btn" onclick="window.SmartBudget.open()">
+          <span class="nav-ico">💰</span> Dự toán
+        </button>
+        <button class="nav-btn" onclick="window.MyMapStudio.open()">
+          <span class="nav-ico">🗺️</span> My Map Studio
+        </button>
+        <button class="nav-btn" onclick="window.LocalVoice.open()">
+          <span class="nav-ico">🔊</span> Thuyết minh
+        </button>
+        <button class="nav-btn" onclick="window.PWA.open()">
+          <span class="nav-ico">📶</span> Offline
+        </button>
+        <button class="nav-btn" onclick="window.Compare.open()">
+          <span class="nav-ico">⚖️</span> So sánh
+        </button>
+        <button class="nav-btn" onclick="window.Topics.open()">
+          <span class="nav-ico">🏛️</span> Văn hóa / An toàn
+        </button>
+        <button class="nav-btn" onclick="window.Dashboard.open()">
+          <span class="nav-ico">📊</span> Chất lượng dữ liệu
+        </button>
+        <button class="nav-btn" onclick="window.RichGuide && window.RichGuide.open('hue')">
+          <span class="nav-ico">📖</span> <span data-i18n="nav.guide">Cẩm nang chi tiết</span>
+        </button>
+        <button class="nav-btn" onclick="window.CmsPublic && window.CmsPublic.open()">
+          <span class="nav-ico">📰</span> <span data-i18n="nav.posts">Bài viết</span>
+        </button>
+        <button class="nav-btn" onclick="location.href='partner.html'">
+          <span class="nav-ico">🤝</span> <span data-i18n="nav.partner">Đối tác</span>
+        </button>
+        <button class="nav-btn" onclick="window.KnowledgeGraph && window.KnowledgeGraph.open('hue')">
+          <span class="nav-ico">🕸️</span> <span data-i18n="nav.graph">Bản đồ tri thức</span>
+        </button>
+        <button class="nav-btn" onclick="window.AITravel && window.AITravel.open('planner')">
+          <span class="nav-ico">🤖</span> AI Travel
+        </button>
+        <button class="nav-btn js-music-toggle" type="button">
+          <span class="nav-ico">🎵</span> <span class="nav-label">Nhạc bật</span>
+        </button>
+        <button class="nav-btn" onclick="window.I18N && window.I18N.toggle()">
+          <span class="nav-ico">🌐</span> English / Tiếng Việt
+        </button>
+      </div>
+    </details>
+
+    <button class="nav-btn nav-btn--accent" data-action="open-chat" aria-label="Hỏi My VIETNAM AI">
+      <span class="nav-ico">💬</span><span class="nav-label" data-i18n="nav.ai">Hỏi My VIETNAM AI</span>
+    </button>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════ MAP STAGE ══════════════════════════════ -->
+<main class="stage" id="stage">
+  <div class="ocean-grain" aria-hidden="true"></div>
+
+  <div class="map-wrap" id="mapWrap">
+    <svg id="vnMap" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bản đồ tương tác Việt Nam"></svg>
+
+    <!-- Điều khiển zoom -->
+    <div class="map-tools">
+      <button id="zoomIn" title="Phóng to" aria-label="Phóng to">+</button>
+      <button id="zoomOut" title="Thu nhỏ" aria-label="Thu nhỏ">−</button>
+      <button id="zoomReset" title="Về toàn quốc" aria-label="Về toàn quốc">⤾</button>
+      <button id="soundToggle" title="Âm thanh vùng đất" aria-label="Bật/tắt âm thanh" class="is-off">♪</button>
+      <button id="photoLayerToggle" title="Vietnam Photo Spot — điểm chụp ảnh" aria-label="Bật/tắt lớp điểm chụp ảnh">📷</button>
+    </div>
+
+    <!-- Thẻ ảnh thắng cảnh bay trên bản đồ (định vị bằng js/app.js) -->
+    <div class="map-hero" id="mapHero"></div>
+  </div>
+
+  <!-- Hero / intro -->
+  <section class="hero" id="hero">
+    <h1 class="hero-title" data-i18n-html="hero.title"><span>KHÁM PHÁ VIỆT NAM –</span><span>THEO CÁCH CỦA RIÊNG BẠN</span></h1>
+    <p class="hero-lead" data-i18n="hero.lead">LÊN LỊCH TRÌNH CÙNG AI</p>
+    <p class="hero-sub" data-i18n="hero.sub">Khám phá Việt Nam theo cách của riêng bạn — rê chuột lên một tỉnh, mở hồ sơ địa danh, xem cẩm nang check-in và để trợ lý AI xếp lịch trình thay bạn.</p>
+    <div class="hero-cta-row">
+      <button class="hero-cta" type="button" data-action="open-discovery" aria-label="Khám phá ngay">
+        <span data-i18n="hero.cta">Khám phá ngay</span>
+        <span class="hero-cta-play" aria-hidden="true">▶</span>
+      </button>
+      <div class="hero-progress" aria-label="Tiến độ khám phá">
+        <div class="hp-top"><span data-i18n="hero.progress">Hồ sơ khám phá</span><b id="heroProgressPct">0%</b></div>
+        <span class="hp-bar"><i id="heroProgressBar"></i></span>
+        <small id="heroProgressNote">Bắt đầu bằng 6 câu hỏi để cá nhân hoá hành trình.</small>
+      </div>
+    </div>
+    <div class="hero-hint"><span class="pulse-dot"></span> Cập nhật theo Nghị quyết 202/2025/QH15 · từ 01/7/2025</div>
+  </section>
+
+  <!-- Bộ lọc chủ đề -->
+  <section class="filters" id="filters" aria-label="Bộ lọc trải nghiệm">
+    <!-- Khám phá theo miền: đổi bản đồ + nhạc nền theo miền -->
+    <div class="region-bar" id="regionBar" role="group" aria-label="Khám phá theo miền">
+      <div class="rb-head">
+        <span class="rb-title" data-i18n="filters.title">Bộ lọc thông minh</span>
+        <span class="rb-sub">Chọn miền để đổi bản đồ, nội dung và nhạc nền</span>
+      </div>
+      <div class="rb-btns">
+        <button class="rb-btn rb-btn--bac" data-region="bac" type="button">
+          <i></i><span data-i18n="region.bac">Miền Bắc</span><small>15 đơn vị</small>
+        </button>
+        <button class="rb-btn rb-btn--trung" data-region="trung" type="button">
+          <i></i><span data-i18n="region.trung">Miền Trung</span><small>11 đơn vị</small>
+        </button>
+        <button class="rb-btn rb-btn--nam" data-region="nam" type="button">
+          <i></i><span data-i18n="region.nam">Miền Nam</span><small>8 đơn vị</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="filters-head">
+      <span class="filters-title" data-i18n="filters.season">Tìm nhanh</span>
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Tìm tỉnh, địa danh, món ăn…" data-i18n-ph="filters.search" autocomplete="off" aria-label="Tìm kiếm">
+        <div class="search-results" id="searchResults" hidden></div>
+      </div>
+    </div>
+    <div class="chips" id="chipRow" role="group" aria-label="Chủ đề">
+      <button class="chip is-active" data-filter="all" type="button"><span class="chip-ico" aria-hidden="true">✦</span><span data-i18n="chip.all">Tất cả</span></button>
+      <button class="chip" data-filter="di-san" type="button"><span class="chip-ico" aria-hidden="true">🏛</span><span data-i18n="chip.heritage">Di sản</span></button>
+      <button class="chip" data-filter="chua-lanh" type="button"><span class="chip-ico" aria-hidden="true">🌿</span><span data-i18n="chip.healing">Chữa lành</span></button>
+      <button class="chip" data-filter="san-may" type="button"><span class="chip-ico" aria-hidden="true">☁</span><span data-i18n="chip.cloud">Săn mây</span></button>
+      <span class="chip-break" aria-hidden="true"></span>
+      <button class="chip" data-filter="am-thuc" type="button"><span class="chip-ico" aria-hidden="true">🍜</span><span data-i18n="chip.food">Ẩm thực</span></button>
+      <button class="chip" data-filter="bien-dao" type="button"><span class="chip-ico" aria-hidden="true">🌊</span><span data-i18n="chip.sea">Biển đảo</span></button>
+      <button class="chip" data-filter="checkin" type="button"><span class="chip-ico" aria-hidden="true">📷</span><span data-i18n="chip.checkin">Check-in</span></button>
+    </div>
+    <div class="layer-row" id="layerRow" role="group" aria-label="Lớp bản đồ">
+      <span class="layer-title">Lớp bản đồ</span>
+      <button class="layer-chip is-active" data-layer="" type="button"><span aria-hidden="true">◉</span> Tất cả</button>
+      <button class="layer-chip" data-layer="di-san" type="button"><span aria-hidden="true">🏛</span> Di sản</button>
+      <button class="layer-chip" data-layer="thien-nhien" type="button"><span aria-hidden="true">🏞</span> Thiên nhiên</button>
+      <button class="layer-chip" data-layer="am-thuc" type="button"><span aria-hidden="true">🍜</span> Ẩm thực</button>
+      <button class="layer-chip" data-layer="checkin" type="button"><span aria-hidden="true">📷</span> Check-in</button>
+      <button class="layer-chip" data-layer="bien-dao" type="button"><span aria-hidden="true">🌊</span> Biển đảo</button>
+    </div>
+  </section>
+
+  <!-- Chú giải vùng miền -->
+  <div class="legend">
+    <span><i class="dot dot--bac"></i> Miền Bắc</span>
+    <span><i class="dot dot--trung"></i> Miền Trung</span>
+    <span><i class="dot dot--nam"></i> Miền Nam</span>
+    <em>63 tỉnh cũ → 34 đơn vị mới</em>
+  </div>
+
+  <!-- Tooltip tỉnh -->
+  <div class="tooltip" id="tooltip" hidden>
+    <div class="tt-photo" id="ttPhoto" hidden><img id="ttImg" alt=""></div>
+    <div class="tt-top">
+      <div>
+        <strong id="ttName"></strong>
+        <span id="ttNick"></span>
+      </div>
+      <div class="tt-temp"><span id="ttTemp"></span>°C</div>
+    </div>
+    <div class="tt-icons" id="ttIcons"></div>
+    <div class="tt-hint">Bấm để mở đơn vị hành chính →</div>
+  </div>
+</main>
+
+<!-- ══════════════════════════════ HUB DRAWER ══════════════════════════════ -->
+<aside class="hub" id="hub" aria-hidden="true">
+  <div class="hub-scroll" id="hubScroll"></div>
+</aside>
+
+<!-- ══════════════════════════════ DEEP DIVE MODAL ══════════════════════════════ -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <article class="sheet" id="modalSheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></article>
+</div>
+
+<!-- ══════════════════════════════ PASSPORT DRAWER ══════════════════════════════ -->
+<aside class="drawer" id="passport" aria-hidden="true">
+  <header class="drawer-head">
+    <div>
+      <p class="eyebrow">Hộ chiếu du lịch số</p>
+      <h2>My VIETNAM Passport</h2>
+    </div>
+    <button class="icon-btn" data-close-drawer aria-label="Đóng">✕</button>
+  </header>
+  <div class="drawer-body" id="passportBody"></div>
+</aside>
+
+<!-- ══════════════════════════════ BINGO DRAWER ══════════════════════════════ -->
+<aside class="drawer" id="bingoDrawer" aria-hidden="true">
+  <header class="drawer-head">
+    <div>
+      <p class="eyebrow">Thử thách bản địa</p>
+      <h2>Local Bingo</h2>
+    </div>
+    <button class="icon-btn" data-close-drawer aria-label="Đóng">✕</button>
+  </header>
+  <div class="drawer-body" id="bingoBody"></div>
+</aside>
+
+<!-- ══════════════════════════════ GALLERY DRAWER ══════════════════════════════ -->
+<aside class="drawer" id="gallery" aria-hidden="true">
+  <header class="drawer-head">
+    <div>
+      <p class="eyebrow">Thư viện ảnh</p>
+      <h2>Thắng cảnh Việt Nam</h2>
+    </div>
+    <button class="icon-btn" data-close-drawer aria-label="Đóng">✕</button>
+  </header>
+  <div class="drawer-body" id="galleryBody"></div>
+</aside>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<!-- ══════════════════════════════ CHATBOT ══════════════════════════════ -->
+
+<button class="chat-fab" id="chatFab" aria-label="Mở trợ lý My VIETNAM">
+  <span class="chat-fab-ico">✦</span>
+  <span class="chat-fab-label">Hỏi My VIETNAM</span>
+</button>
+
+<section class="chat" id="chat" aria-hidden="true">
+  <header class="chat-head">
+    <div class="chat-ava">✦</div>
+    <div class="chat-id">
+      <strong>My VIETNAM</strong>
+      <span id="chatStatus"><i class="live-dot"></i> Trợ lý bản địa · đang trực</span>
+    </div>
+    <button class="icon-btn" id="chatClose" aria-label="Đóng trợ lý">✕</button>
+  </header>
+  <div class="chat-log" id="chatLog"></div>
+  <div class="chat-quick" id="chatQuick"></div>
+  <form class="chat-form" id="chatForm">
+    <input id="chatInput" type="text" placeholder="Ví dụ: 3 ngày 2 đêm ở Huế cho cặp đôi, ngân sách 3 triệu…" autocomplete="off" aria-label="Nhập câu hỏi">
+    <button type="submit" aria-label="Gửi">➤</button>
+  </form>
+</section>
+
+<!-- Toast -->
+<div class="toast-stack" id="toasts" aria-live="polite"></div>
+
+<script src="js/map-data.js?v=8"></script>
+<script src="js/data-core.js?v=8"></script>
+<script src="js/data-more.js?v=8"></script>
+<script src="js/data-34.js?v=8"></script>
+<script src="js/data-34b.js?v=8"></script>
+<script src="js/data-34c.js?v=8"></script>
+<script src="js/data-34d.js?v=8"></script>
+<script src="js/data-hue.js?v=1"></script>
+<script src="js/data-demo.js?v=1"></script>
+<script src="js/data-guides/hue.js?v=5"></script>
+<script src="js/data-guides/da-nang.js?v=5"></script>
+<script src="js/data-guides/quang-tri.js?v=5"></script>
+<script src="js/data-schema.js?v=2"></script>
+<script src="js/data-confidence.js?v=1"></script>
+<script src="js/photos.js?v=9"></script>
+<script src="js/audio.js?v=8"></script>
+<script src="js/music.js?v=14"></script>
+<script src="js/app.js?v=31"></script>
+<script src="js/auth.js?v=1"></script>
+<script src="js/chat.js?v=20"></script>
+<script src="js/qr.js?v=12"></script>
+<script src="js/passport2.js?v=13"></script>
+<script src="js/story-data.js?v=13"></script>
+<script src="js/story-34-content.js?v=1"></script>
+<script src="js/story-34-merge.js?v=1"></script>
+<script src="js/story.js?v=12"></script>
+<script src="js/discovery.js?v=13"></script>
+<script src="js/photo-spots.js?v=12"></script>
+<script src="js/photospot.js?v=13"></script>
+<script src="js/timeline-data.js?v=1"></script>
+<script src="js/timetravel.js?v=1"></script>
+<script src="js/smart-budget.js?v=2"></script>
+<script src="js/journey-creator.js?v=2"></script>
+<script src="js/map-studio.js?v=2"></script>
+<script src="js/local-voice.js?v=1"></script>
+<script src="js/pwa.js?v=2"></script>
+<script src="js/compare.js?v=1"></script>
+<script src="js/topics.js?v=1"></script>
+<script src="js/dashboard.js?v=4"></script>
+<script src="js/unit-photos.js?v=1"></script>
+<script src="js/data-guides/manifest.js?v=5"></script>
+<script src="js/i18n.js?v=5"></script>
+<script src="js/rich-guide.js?v=8"></script>
+<script src="js/cms-public.js?v=1"></script>
+<script src="js/knowledge-graph.js?v=1"></script>
+<script src="js/feasibility.js?v=1"></script>
+<script src="js/insights.js?v=1"></script>
+<script src="js/ai-intelligence.js?v=3"></script>
+<script src="js/reviews.js?v=2"></script>
+<script src="js/home-2026.js?v=6"></script>
+<script src="js/intro-video.js?v=7"></script>
+<script src="js/admin-gate.js?v=2"></script>
+</body>
+</html>

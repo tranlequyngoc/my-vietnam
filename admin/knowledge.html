@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My VIETNAM 2.0 — Knowledge Harvester (Admin nội bộ)</title>
+<style>
+  :root { --bg:#0f1c19; --panel:#16241f; --panel-2:#1d2e27; --line:#2a3a33; --ink:#e8efe9; --ink-2:#b6c4ba; --muted:#7d8e82; --gold:#c5a15b; --emerald:#246b50; --forest:#123c32; --danger:#c85a5a; --ok:#4aa879; --warn:#d9a441; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Be Vietnam Pro",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:18px 24px; background:var(--forest); border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:18px; font-weight:700; color:var(--gold); }
+  header p { margin:6px 0 0; font-size:12px; color:var(--ink-2); }
+  .tabs { display:flex; gap:4px; padding:0 24px; background:var(--forest); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .tabs button { background:none; border:none; color:var(--ink-2); padding:12px 16px; cursor:pointer; font-size:14px; border-bottom:2px solid transparent; }
+  .tabs button.active { color:var(--gold); border-bottom-color:var(--gold); }
+  .wrap { padding:20px 24px; max-width:1200px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
+  .field { display:flex; flex-direction:column; gap:4px; }
+  .field label { font-size:12px; color:var(--ink-2); }
+  input,select,textarea { background:var(--panel-2); border:1px solid var(--line); color:var(--ink); padding:8px 10px; border-radius:6px; font-size:14px; }
+  button { background:var(--emerald); color:#fff; border:none; padding:9px 16px; border-radius:6px; cursor:pointer; font-size:14px; }
+  button.secondary { background:var(--panel-2); border:1px solid var(--line); color:var(--ink); }
+  button.danger { background:var(--danger); }
+  button.small { padding:5px 10px; font-size:12px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:900px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; }
+  .card h3 { margin:0 0 6px; font-size:15px; color:var(--gold); }
+  .card p { margin:4px 0; font-size:13px; color:var(--ink-2); }
+  .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; }
+  .badge.pending { background:#3a3220; color:var(--warn); }
+  .badge.approved { background:#1d3a2e; color:var(--ok); }
+  .badge.rejected { background:#3a2222; color:var(--danger); }
+  .badge.needs-review { background:#2a3140; color:#8fa3c8; }
+  table { width:100%; border-collapse:collapse; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:13px; }
+  th { color:var(--ink-2); font-weight:600; }
+  .muted { color:var(--muted); }
+  .notice { background:#1b2a24; border:1px solid #3c5a4a; border-left:3px solid var(--gold); color:var(--ink-2); font-size:13px; line-height:1.6; padding:10px 12px; border-radius:6px; margin-bottom:12px; }
+  .toast { position:fixed; bottom:20px; right:20px; background:var(--forest); border:1px solid var(--gold); color:var(--ink); padding:12px 16px; border-radius:8px; font-size:14px; display:none; z-index:100; }
+  .empty { color:var(--muted); font-size:13px; padding:20px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>My VIETNAM 2.0 — Knowledge Harvester</h1>
+  <p>Trang quản trị nội bộ. Không hiển thị dữ liệu chưa duyệt ra website du lịch. Gọi API Wikimedia theo lô, có cache &amp; giới hạn tốc độ.</p>
+</header>
+<div class="tabs">
+  <button data-tab="search" class="active">Tìm kiếm</button>
+  <button data-tab="queue">Hàng chờ duyệt</button>
+  <button data-tab="enrich">Auto Enrichment</button>
+  <button data-tab="audit">Nhật ký</button>
+</div>
+<div class="wrap">
+  <div class="panel active" id="panel-search">
+    <div class="row">
+      <div class="field"><label>Từ khóa</label><input id="q" placeholder="Ví dụ: Đại Nội Huế, Bạch Mã..." /></div>
+      <div class="field"><label>Ngôn ngữ</label><select id="lang"><option value="vi">Tiếng Việt (vi)</option><option value="en">English (en)</option></select></div>
+      <div class="field"><label>Địa phương (gợi ý)</label><select id="unit"><option value="">— Chọn —</option></select></div>
+      <button id="btnSearch">Tìm Wikipedia</button>
+      <button id="btnImages" class="secondary">Tìm ảnh Commons</button>
+    </div>
+    <div id="searchStatus" class="muted" style="font-size:13px;margin-bottom:12px;"></div>
+    <div class="grid" id="results"></div>
+  </div>
+  <div class="panel" id="panel-queue">
+    <div class="notice">
+      <b>Quyết định thuộc về con người.</b> Trang này chỉ ghi nhận người duyệt, thời điểm và lý do.
+      Không bản ghi nào tự động xuất hiện trên website công khai; bản ghi đã duyệt vẫn cần bước xuất bản thủ công có xác nhận.
+    </div>
+    <div class="row">
+      <div class="field"><label>Người duyệt (bắt buộc)</label>
+        <input id="reviewer" placeholder="Họ tên người duyệt" autocomplete="name" />
+      </div>
+      <div class="field"><label>Lọc theo trạng thái</label>
+        <select id="qFilter"><option value="all">Tất cả</option><option value="pending">Chờ duyệt (pending)</option><option value="approved">Đã duyệt (approved)</option><option value="rejected">Từ chối (rejected)</option></select>
+      </div>
+      <button id="btnRefreshQueue" class="secondary">Làm mới</button>
+      <button id="btnClearQueue" class="secondary danger">Xóa queue</button>
+    </div>
+    <div id="queueWrap"></div>
+  </div>
+  <div class="panel" id="panel-enrich">
+    <div class="row">
+      <div class="field"><label>Chọn đơn vị (DemoData)</label><select id="enUnit"><option value="">— Chọn đơn vị —</option></select></div>
+      <div class="field"><label>Chọn hồ sơ</label><select id="enRecord"><option value="">— Chọn địa danh —</option></select></div>
+      <button id="btnAssess">Chấm độ đầy đủ</button>
+    </div>
+    <div id="enrichResult"></div>
+  </div>
+  <div class="panel" id="panel-audit"><div id="auditWrap"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="../js/data-demo.js?v=1"></script>
+<script src="../js/data-schema.js?v=1"></script>
+<script src="../js/knowledge-schema.js?v=1"></script>
+<script src="../js/api/backend-adapter.js?v=1"></script>
+<script src="../js/knowledge-harvester.js?v=1"></script>
+<script src="../js/knowledge-queue.js?v=2"></script>
+<script src="../js/knowledge-enrich.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var demo = window.DemoData || { units: [], destinations: [] };
+  var units = demo.units || [];
+  var dests = demo.destinations || [];
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 3000); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]); }); }
+  function badge(st) { return '<span class="badge ' + st + '">' + st + '</span>'; }
+  document.querySelectorAll('.tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active'); $('panel-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'queue') renderQueue();
+      if (btn.dataset.tab === 'audit') renderAudit();
+    });
+  });
+  var unitSel = $('unit');
+  units.forEach(function (u) { var o = document.createElement('option'); o.value = u.id; o.textContent = u.name; unitSel.appendChild(o); });
+  var enUnit = $('enUnit');
+  units.forEach(function (u) { var o = document.createElement('option'); o.value = u.id; o.textContent = u.name; enUnit.appendChild(o); });
+  async function doSearch(isImages) {
+    var q = $('q').value.trim(); if (!q) { toast('Nhập từ khóa trước'); return; }
+    var lang = $('lang').value; $('searchStatus').textContent = 'Đang tìm...'; $('results').innerHTML = '';
+    try {
+      var results;
+      if (isImages) { results = await window.KnowledgeHarvester.searchImages({ query: q }); renderImages(results); }
+      else { results = await window.KnowledgeHarvester.search({ query: q, lang: lang }); renderWiki(results, lang); }
+      $('searchStatus').textContent = 'Kết quả: ' + results.length;
+    } catch (err) { $('searchStatus').textContent = 'Lỗi: ' + err.message; toast('Lỗi API: ' + err.message); }
+  }
+  function renderWiki(results, lang) {
+    var wrap = $('results'); if (!results.length) { wrap.innerHTML = '<div class="empty">Không có kết quả.</div>'; return; }
+    wrap.innerHTML = results.map(function (r) {
+      return '<div class="card"><h3>' + esc(r.title) + '</h3><p class="muted">' + esc(String(r.snippet || '').replace(/<[^>]+>/g, '')).slice(0, 180) + '...</p><div style="margin-top:10px;"><button class="small secondary" onclick="window.__pushWiki(\'' + esc(r.title).replace(/'/g, "\'") + '\',\'' + lang + '\')">Đưa vào hàng chờ</button></div></div>';
+    }).join('');
+  }
+  function renderImages(results) {
+    var wrap = $('results'); if (!results.length) { wrap.innerHTML = '<div class="empty">Không có ảnh.</div>'; return; }
+    wrap.innerHTML = results.map(function (r) {
+      return '<div class="card"><h3>' + esc(r.title) + '</h3><p class="muted">' + esc(r.snippet || '').slice(0, 160) + '</p><div style="margin-top:10px;"><button class="small secondary" onclick="window.__pushImage(\'' + esc(r.title).replace(/'/g, "\'") + '\')">Đưa vào hàng chờ</button></div></div>';
+    }).join('');
+  }
+  window.__pushWiki = async function (title, lang) {
+    try {
+      var s = await window.KnowledgeHarvester.getSummary({ title: title, lang: lang });
+      var item = { type: 'destination', name: title, summary: s.extract || '', sourceUrl: (s.content_urls && s.content_urls.desktop && s.content_urls.desktop.page) || '', sourceType: 'wikipedia', sourceTitle: title, language: lang, coordinates: s.coordinates ? { lat: s.coordinates.lat, lng: s.coordinates.lon, precision: 'approximate' } : null };
+      var res = window.KnowledgeQueue.add(item);
+      if (res.duplicated) toast('Trùng bản ghi đang chờ: ' + res.existing.name); else { toast('Đã đưa vào hàng chờ: ' + title); renderQueue(); }
+    } catch (e) { toast('Lỗi: ' + e.message); }
+  };
+  window.__pushImage = async function (title) {
+    try {
+      var info = await window.KnowledgeHarvester.getImageInfo({ title: title });
+      var pages = info && info.query && info.query.pages;
+      var first = pages && Object.values(pages)[0];
+      var ii = first && first.imageinfo && first.imageinfo[0];
+      var meta = ii && ii.extmetadata;
+      var license = meta && meta.LicenseShortName && meta.LicenseShortName.value;
+      var artist = meta && meta.Artist && meta.Artist.value;
+      var item = { type: 'spot', name: title, images: [{ url: ii && ii.url, creator: artist, license: license, sourceUrl: ii && ii.descriptionurl }], sourceType: 'commons', sourceTitle: title, language: 'en' };
+      var res = window.KnowledgeQueue.add(item);
+      if (res.duplicated) toast('Trùng: ' + res.existing.name); else { toast('Đã đưa vào hàng chờ (ảnh): ' + title); renderQueue(); }
+    } catch (e) { toast('Lỗi ảnh: ' + e.message); }
+  };
+  $('btnSearch').addEventListener('click', function () { doSearch(false); });
+  $('btnImages').addEventListener('click', function () { doSearch(true); });
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(false); });
+  function renderQueue() {
+    var filter = $('qFilter').value;
+    var items = window.KnowledgeQueue.all();
+    if (filter !== 'all') items = items.filter(function (x) { return x.status === filter; });
+    var wrap = $('queueWrap'); if (!items.length) { wrap.innerHTML = '<div class="empty">Hàng chờ trống.</div>'; return; }
+    var rows = items.map(function (x) {
+      var canReview = x.status === 'pending' || x.status === 'needs-review';
+      var actions = canReview ? '<button class="small" onclick="window.__approve(\'' + x.id + '\')">Duyệt</button> <button class="small danger" onclick="window.__reject(\'' + x.id + '\')">Từ chối</button>' : '';
+      var reviewer = x.reviewedBy ? esc(x.reviewedBy) + (x.reviewedAt ? ' · ' + esc(x.reviewedAt) : '') : '—';
+      return '<tr><td>' + esc(x.type || '') + '</td><td>' + esc(x.name || x.title || '') + '</td><td>' + badge(x.status) + '</td><td class="muted">' + esc(x.createdAt || '') + '</td><td class="muted">' + reviewer + '</td><td>' + actions + '</td></tr>';
+    }).join('');
+    wrap.innerHTML = '<table><thead><tr><th>Loại</th><th>Tên</th><th>Trạng thái</th><th>Ngày</th><th>Người duyệt</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  var REVIEWER_KEY = 'myvietnam.admin.reviewer';
+  var reviewerInput = $('reviewer');
+  try { reviewerInput.value = localStorage.getItem(REVIEWER_KEY) || ''; } catch (e) {}
+  function currentReviewer() {
+    var name = (reviewerInput.value || '').trim();
+    if (!name) { toast('Nhập tên người duyệt trước khi quyết định'); reviewerInput.focus(); return null; }
+    try { localStorage.setItem(REVIEWER_KEY, name); } catch (e) {}
+    return name;
+  }
+  window.__approve = function (id) {
+    var who = currentReviewer(); if (!who) return;
+    var item = window.KnowledgeQueue.approve(id, who);
+    if (!item) { toast('Không duyệt được: thiếu người duyệt hoặc bản ghi'); return; }
+    toast('Đã ghi nhận duyệt bởi ' + who + ': ' + id); renderQueue();
+  };
+  window.__reject = function (id) {
+    var who = currentReviewer(); if (!who) return;
+    var why = prompt('Lý do từ chối (bắt buộc):');
+    if (why === null) return;
+    why = why.trim();
+    if (!why) { toast('Cần nêu lý do từ chối'); return; }
+    var item = window.KnowledgeQueue.reject(id, who, why);
+    if (!item) { toast('Không từ chối được: thiếu người duyệt hoặc lý do'); return; }
+    toast('Đã từ chối bởi ' + who + ': ' + id); renderQueue();
+  };
+  $('btnRefreshQueue').addEventListener('click', renderQueue);
+  $('qFilter').addEventListener('change', renderQueue);
+  $('btnClearQueue').addEventListener('click', function () { if (confirm('Xóa toàn bộ hàng chờ và lịch sử duyệt? Không thể hoàn tác.')) { window.KnowledgeQueue.clear(); renderQueue(); toast('Đã xóa queue'); } });
+  $('enUnit').addEventListener('change', function () {
+    var unitId = $('enUnit').value; var sel = $('enRecord'); sel.innerHTML = '<option value="">— Chọn địa danh —</option>';
+    dests.filter(function (d) { return d.unitId === unitId; }).forEach(function (d) { var o = document.createElement('option'); o.value = d.id; o.textContent = d.name; sel.appendChild(o); });
+  });
+  $('btnAssess').addEventListener('click', function () {
+    var id = $('enRecord').value; var d = dests.find(function (x) { return x.id === id; });
+    if (!d) { toast('Chọn địa danh trước'); return; }
+    var r = window.AutoDataEnrichment.assess(d, 'destination'); var c = r.completeness;
+    var unitName = $('enUnit').selectedOptions[0] ? $('enUnit').selectedOptions[0].textContent : '';
+    $('enrichResult').innerHTML = '<div class="card"><h3>' + esc(d.name) + ' — độ đầy đủ: ' + c.overall + '%</h3><p>Bắt buộc: ' + c.required.ok + '/' + c.required.total + ' (thiếu: ' + (c.required.missing.join(', ') || 'không') + ')</p><p>Khuyến nghị: ' + c.recommended.ok + '/' + c.recommended.total + ' (thiếu: ' + (c.recommended.missing.join(', ') || 'không') + ')</p><p>Gợi ý nguồn: ' + esc(JSON.stringify(window.AutoDataEnrichment.suggestSources({ name: d.name, unit: unitName }))) + '</p><p class="muted">Lưu ý: điểm này là độ đầy đủ, không phải độ chính xác.</p></div>';
+  });
+  function renderAudit() {
+    var items = window.KnowledgeQueue.all(); var wrap = $('auditWrap');
+    if (!items.length) { wrap.innerHTML = '<div class="empty">Chưa có nhật ký.</div>'; return; }
+    var rows = items.map(function (x) {
+      var hist = (x.history || []).map(function (h) { return esc(h.action) + ' · ' + esc(h.by) + ' · ' + esc(h.at); }).join('<br>');
+      return '<tr><td>' + esc(x.name || '') + '</td><td class="muted" style="font-size:12px;">' + hist + '</td></tr>';
+    }).join('');
+    wrap.innerHTML = '<table><thead><tr><th>Bản ghi</th><th>Nhật ký</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+})();
+</script>
+</body>
+</html>

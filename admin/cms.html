@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY VIETNAM 3.0 — Smart Data CMS</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="cms.css?v=10">
+</head>
+<body>
+
+<!-- ================= LOCK SCREEN ================= -->
+<section class="lock" id="lockScreen">
+  <form class="lock-card" id="loginForm" autocomplete="off">
+    <div class="lock-brand">
+      <span class="lock-mark">VN</span>
+      <span><strong>My VIETNAM</strong><small>Smart Data CMS · 3.0</small></span>
+    </div>
+    <h1>Khu vực quản trị</h1>
+    <p>Đăng nhập bằng mã quản trị hoặc tài khoản admin/editor. Thông tin xác thực được gửi tới máy chủ, không lưu trong mã nguồn phía client.</p>
+    <div class="lock-tabs" id="lockTabs">
+      <button type="button" data-lock-mode="pass" class="is-active">Mã quản trị</button>
+      <button type="button" data-lock-mode="account">Tài khoản admin</button>
+    </div>
+    <div id="passFields">
+      <label for="passInput">Mã quản trị</label>
+      <input id="passInput" type="password" inputmode="numeric" maxlength="64" placeholder="********" autocomplete="current-password">
+    </div>
+    <div id="accountFields" hidden>
+      <label for="emailInput">Email</label>
+      <input id="emailInput" type="email" maxlength="160" placeholder="admin@example.com" autocomplete="username">
+      <label for="accountPass">Mật khẩu</label>
+      <input id="accountPass" type="password" maxlength="200" placeholder="********" autocomplete="current-password">
+    </div>
+    <button id="loginBtn" type="submit">Mở CMS</button>
+    <div class="lock-err" id="loginErr" role="alert"></div>
+    <div class="lock-note" id="modeNote">Đang kiểm tra máy chủ…</div>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="side-brand">
+      <span class="mark">VN</span>
+      <span><strong>My VIETNAM</strong><small>Smart Data CMS</small></span>
+    </div>
+    <nav class="side-nav" id="sideNav">
+      <button class="side-btn is-active" data-view="all">▦ Tổng quan <span class="pill" id="cntAll">0</span></button>
+      <button class="side-btn" data-view="destinations">🏛 Điểm đến <span class="pill" data-count="destinations">0</span></button>
+      <button class="side-btn" data-view="food">🍜 Ẩm thực <span class="pill" data-count="food">0</span></button>
+      <button class="side-btn" data-view="stays">🛏 Lưu trú <span class="pill" data-count="stays">0</span></button>
+      <button class="side-btn" data-view="stories">📖 Câu chuyện <span class="pill" data-count="stories">0</span></button>
+      <button class="side-btn" data-view="events">🎪 Sự kiện <span class="pill" data-count="events">0</span></button>
+      <button class="side-btn" data-view="guides">🧭 Hướng dẫn <span class="pill" data-count="guides">0</span></button>
+      <button class="side-btn" data-view="partners">🤝 Đối tác <span class="pill" data-count="partners">0</span></button>
+      <button class="side-btn" data-view="partnerApps">🏷 Hồ sơ đối tác</button>
+      <button class="side-btn" data-view="contributions">✍️ Đóng góp <span class="pill" data-count="contributions">0</span></button>
+      <button class="side-btn" data-view="reviews">⭐ Đánh giá</button>
+      <button class="side-btn" data-view="users" data-admin-only>👥 Người dùng</button>
+      <button class="side-btn" data-view="notifications">🔔 Thông báo <span class="pill" id="cntNotif">0</span></button>
+      <button class="side-btn" data-view="music">🎵 Nhạc theo tỉnh</button>
+      <button class="side-btn" data-view="insights">📈 Tourism Insight</button>
+      <button class="side-btn" data-view="settings">⚙️ Cài đặt & lưu trữ</button>
+    </nav>
+    <div class="side-foot">
+      MY VIETNAM 3.0 · CMS nội bộ<br>
+      Dữ liệu công khai chỉ gồm bài <b>published</b>.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1 id="viewTitle">Tổng quan</h1>
+        <p id="viewSub">Quản lý bài đăng theo từng phần · lưu vĩnh viễn trên máy chủ</p>
+      </div>
+      <div class="top-actions">
+        <span class="badge-mode" id="modeBadge"><i></i><span>Đang kết nối…</span></span>
+        <button class="btn" id="btnExport">⇩ Xuất JSON</button>
+        <button class="btn" id="btnImport">⇧ Nhập JSON</button>
+        <button class="btn" id="btnBulk">⇧ Nhập file tự đăng</button>
+        <button class="btn" id="btnLogout">Đăng xuất</button>
+        <button class="btn btn--primary" id="btnNew">＋ Bài mới</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+        <input type="file" id="bulkFile" accept=".json,.csv,.tsv,.md,.markdown,.txt,application/json,text/csv,text/markdown" hidden>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="toolbar">
+      <input type="search" id="searchInput" placeholder="Tìm tiêu đề, đơn vị, nguồn…">
+      <select id="statusFilter">
+        <option value="">Mọi trạng thái</option>
+        <option value="published">Đã đăng</option>
+        <option value="draft">Bản nháp</option>
+        <option value="archived">Lưu trữ</option>
+      </select>
+      <button class="btn btn--sm" id="btnRefresh">↻ Làm mới</button>
+    </div>
+
+    <div class="table-wrap" id="listWrap">
+      <table>
+        <thead><tr>
+          <th>Tiêu đề</th><th>Phần</th><th>Đơn vị</th><th>Trạng thái</th><th>Nguồn</th><th>Cập nhật</th><th></th>
+        </tr></thead>
+        <tbody id="postRows"></tbody>
+      </table>
+      <div class="empty" id="emptyState" hidden>Chưa có bài nào trong phần này.</div>
+    </div>
+  </main>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div class="drawer" id="editor" hidden>
+  <form class="drawer-panel" id="editorForm">
+    <header class="drawer-head">
+      <h2 id="editorTitle">Bài mới</h2>
+      <button class="btn btn--sm" type="button" id="btnCloseEditor">✕ Đóng</button>
+    </header>
+    <div class="drawer-body">
+      <input type="hidden" id="fId">
+      <div class="form-grid">
+        <div class="field">
+          <label for="fSection">Phần</label>
+          <select id="fSection" required>
+            <option value="destinations">Điểm đến</option>
+            <option value="food">Ẩm thực</option>
+            <option value="stays">Lưu trú</option>
+            <option value="stories">Câu chuyện</option>
+            <option value="events">Sự kiện</option>
+            <option value="guides">Hướng dẫn</option>
+            <option value="partners">Đối tác</option>
+            <option value="contributions">Đóng góp</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fUnit">Đơn vị / địa phương</label>
+          <select id="fUnit">
+            <option value="">— Không gắn —</option>
+            <option value="hue">Huế</option>
+            <option value="da-nang">Đà Nẵng</option>
+            <option value="quang-tri">Quảng Trị</option>
+            <option value="ha-noi">Hà Nội</option>
+            <option value="tp-hcm">TP. Hồ Chí Minh</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="fTitle">Tiêu đề</label>
+          <input id="fTitle" maxlength="160" required placeholder="Ví dụ: Làng hương Thủy Xuân — kinh nghiệm đi mùa khô">
+        </div>
+        <div class="field full">
+          <label for="fSummary">Tóm tắt ngắn</label>
+          <input id="fSummary" maxlength="240" placeholder="Một câu mô tả hiển thị trên thẻ bài viết">
+        </div>
+        <div class="field full">
+          <label for="fBody">Nội dung</label>
+          <textarea id="fBody" rows="10" placeholder="Nội dung bài đăng. Có thể xuống dòng; không chèn HTML."></textarea>
+          <small>Nội dung được hiển thị dạng văn bản thuần (đã escape), không chạy HTML/JS.</small>
+        </div>
+        <div class="field">
+          <label for="fStatus">Trạng thái</label>
+          <select id="fStatus">
+            <option value="draft">Bản nháp</option>
+            <option value="published">Đã đăng</option>
+            <option value="archived">Lưu trữ</option>
+          </select>
+        </div>
+        <details class="editor-more">
+          <summary>Thêm ảnh, nguồn, tiếp cận… (không bắt buộc)</summary>
+          <div class="form-grid">
+            <div class="field">
+              <label for="fSourceTitle">Tên nguồn</label>
+              <input id="fSourceTitle" placeholder="Cẩm nang, Wikipedia, website chính thức…">
+            </div>
+            <div class="field">
+              <label for="fSourceUrl">URL nguồn</label>
+              <input id="fSourceUrl" type="url" placeholder="https://…">
+            </div>
+            <div class="field">
+              <label for="fCheckedAt">Ngày kiểm tra</label>
+              <input id="fCheckedAt" type="date">
+            </div>
+            <div class="field">
+              <label for="fCheckedBy">Người kiểm tra</label>
+              <input id="fCheckedBy" maxlength="80" placeholder="Tên người duyệt">
+            </div>
+            <div class="field">
+              <label for="fTags">Nhãn (cách nhau dấu phẩy)</label>
+              <input id="fTags" placeholder="di sản, làng nghề, mùa khô">
+            </div>
+            <div class="field">
+              <label for="fImage">Ảnh đại diện (URL)</label>
+              <input id="fImage" placeholder="img/wiki/… hoặc https://…">
+            </div>
+            <div class="field">
+              <label for="fAccess">Tiếp cận / mức vận động</label>
+              <input id="fAccess" placeholder="Ví dụ: đi bộ nhẹ, có bậc thang — chưa xác minh">
+            </div>
+            <div class="field full">
+              <label for="fMedia360">Panorama / 360 (URL, tùy chọn)</label>
+              <input id="fMedia360" placeholder="https://… (chỉ điền khi có tư liệu và quyền sử dụng)">
+            </div>
+            <div class="field full">
+              <label for="fNotes">Ghi chú biên tập</label>
+              <textarea id="fNotes" rows="3" placeholder="Hạn chế dữ liệu, điều cần kiểm tra lại…"></textarea>
+            </div>
+          </div>
+        </details>
+        <div class="editor-note">
+          <b>Đăng bài:</b> chỉ cần tiêu đề và nội dung. Nguồn/ngày kiểm tra/người kiểm tra là tùy chọn;
+          bài thiếu các trường này sẽ hiển thị nhãn <b>“Chưa xác minh”</b> ngoài site.
+        </div>
+      </div>
+    </div>
+    <footer class="drawer-foot">
+      <button class="btn btn--danger" type="button" id="btnDelete">Xóa</button>
+      <button class="btn" type="button" id="btnSaveDraft">Lưu nháp</button>
+      <button class="btn btn--primary" type="submit" id="btnPublish">Lưu & đăng</button>
+    </footer>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}</script>
+<script src="../js/insights.js?v=1"></script>
+<script src="cms.js?v=11"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "My VIETNAM 2.0 — The Living Heritage of Vietnam",
+  "short_name": "My VIETNAM",
+  "description": "Bản đồ tương tác, dữ liệu có kiểm chứng, trợ lý lập hành trình, kể chuyện di sản, hộ chiếu số.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F0E5",
+  "theme_color": "#123C32",
+  "icons": [
+    { "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

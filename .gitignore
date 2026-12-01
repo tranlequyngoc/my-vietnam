@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+data/
+release/
+*.log
+node_modules/
+__pycache__/

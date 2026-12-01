@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cổng đối tác — My VIETNAM</title>
+<meta name="description" content="Cổng đối tác du lịch My VIETNAM: đăng ký hồ sơ, gửi thông tin địa điểm, cập nhật giá và giờ hoạt động, theo dõi duyệt và thống kê lượt quan tâm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/partner.css">
+</head>
+<body>
+<header class="p-top">
+  <a class="p-brand" href="index.html"><span>VN</span><strong>My <em>VIETNAM</em></strong></a>
+  <nav>
+    <a href="index.html">← Về trang chủ</a>
+    <a href="#register">Đăng ký</a>
+    <a href="#status">Theo dõi</a>
+    <a href="#partners">Đối tác</a>
+  </nav>
+</header>
+
+<main>
+<section class="p-hero">
+  <div class="p-hero-inner">
+    <p class="p-eyebrow">Partner Portal · My VIETNAM 3.0</p>
+    <h1>Cùng đưa địa phương<br><em>lên bản đồ số</em></h1>
+    <p>Dành cho đơn vị quản lý điểm du lịch, cơ sở lưu trú, đơn vị cung cấp trải nghiệm,
+      nhà hàng – cơ sở ẩm thực và cơ quan xúc tiến du lịch.</p>
+    <div class="p-cta">
+      <a class="p-btn p-btn--gold" href="#register">Đăng ký hồ sơ</a>
+      <a class="p-btn p-btn--ghost" href="#status">Theo dõi trạng thái</a>
+    </div>
+    <div class="p-chips">
+      <span>Hồ sơ có mã theo dõi</span><span>Admin duyệt trước khi công khai</span><span>Không tự nhận hợp tác</span>
+    </div>
+  </div>
+</section>
+
+<section class="p-section" id="register">
+  <div class="p-head"><p class="p-kicker">01 · Đăng ký</p><h2>Hồ sơ đối tác</h2>
+    <p>Điền thông tin cơ bản và thông tin địa điểm. Sau khi gửi, bạn nhận một mã hồ sơ để theo dõi.</p></div>
+  <form class="p-form" id="partnerForm">
+    <div class="p-grid">
+      <label>Loại đối tác
+        <select name="type" required>
+          <option value="">— Chọn —</option>
+          <option>Đơn vị quản lý điểm du lịch</option>
+          <option>Cơ sở lưu trú</option>
+          <option>Đơn vị cung cấp trải nghiệm</option>
+          <option>Nhà hàng / cơ sở ẩm thực</option>
+          <option>Cơ quan xúc tiến du lịch</option>
+        </select>
+      </label>
+      <label>Địa phương
+        <select name="unitId">
+          <option value="">— Chọn —</option>
+          <option value="hue">Huế</option><option value="da-nang">Đà Nẵng</option>
+          <option value="quang-tri">Quảng Trị</option><option value="ha-noi">Hà Nội</option>
+          <option value="tp-hcm">TP. Hồ Chí Minh</option>
+        </select>
+      </label>
+      <label>Tên đơn vị / thương hiệu <input name="name" maxlength="160" required placeholder="Ví dụ: Homestay A Maze"></label>
+      <label>Người liên hệ <input name="contact" maxlength="100" required placeholder="Họ tên người phụ trách"></label>
+      <label>Email <input name="email" type="email" maxlength="120" placeholder="email@donvi.vn"></label>
+      <label>Điện thoại <input name="phone" maxlength="40" placeholder="09xx…"></label>
+      <label>Website / fanpage <input name="website" maxlength="200" placeholder="https://…"></label>
+      <label>Tên địa điểm / trải nghiệm <input name="placeName" maxlength="180" placeholder="Ví dụ: Làng hương Thủy Xuân"></label>
+      <label class="full">Địa chỉ <input name="address" maxlength="300" placeholder="Số nhà, đường, phường/xã…"></label>
+      <label>Giờ hoạt động <input name="hours" maxlength="200" placeholder="07:00 – 17:30"></label>
+      <label>Giá / khoảng giá <input name="price" maxlength="200" placeholder="Ví dụ: 50.000 – 120.000đ/khách"></label>
+      <label class="full">Mô tả <textarea name="description" rows="4" maxlength="2500" placeholder="Giới thiệu ngắn về địa điểm, trải nghiệm, điểm khác biệt…"></textarea></label>
+      <label class="full">Ảnh (tối đa 4 ảnh, mỗi ảnh &lt; 1.2MB)
+        <input name="images" type="file" accept="image/*" multiple>
+      </label>
+      <label class="full">Tài liệu (tối đa 3 tệp, mỗi tệp &lt; 1.5MB)
+        <input name="documents" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" multiple>
+      </label>
+      <label class="full p-check"><input type="checkbox" name="consent" required> Tôi đồng ý để My VIETNAM lưu và kiểm duyệt thông tin này; hiểu rằng hồ sơ chỉ công khai sau khi được duyệt.</label>
+    </div>
+    <div class="p-actions"><button class="p-btn p-btn--gold" type="submit">Gửi hồ sơ</button><span class="p-msg" id="formMsg"></span></div>
+  </form>
+  <div class="p-code" id="codeBox" hidden>
+    <p>Mã hồ sơ của bạn</p><strong id="codeValue">—</strong>
+    <button class="p-btn p-btn--ghost" id="copyCode" type="button">Sao chép mã</button>
+    <small>Lưu mã này để theo dõi trạng thái. Không chia sẻ công khai.</small>
+  </div>
+</section>
+
+<section class="p-section p-section--alt" id="status">
+  <div class="p-head"><p class="p-kicker">02 · Theo dõi</p><h2>Trạng thái hồ sơ</h2><p>Nhập mã hồ sơ để xem trạng thái duyệt và ghi chú từ ban biên tập.</p></div>
+  <form class="p-inline" id="statusForm">
+    <input name="code" placeholder="PT-20261129-XXXX" required>
+    <button class="p-btn" type="submit">Kiểm tra</button>
+  </form>
+  <div id="statusResult" class="p-result"></div>
+</section>
+
+<section class="p-section" id="update">
+  <div class="p-head"><p class="p-kicker">03 · Cập nhật</p><h2>Cập nhật giá & giờ hoạt động</h2><p>Gửi thay đổi kèm mã hồ sơ. Hồ sơ sẽ quay lại trạng thái chờ duyệt để admin kiểm tra.</p></div>
+  <form class="p-form" id="updateForm">
+    <div class="p-grid">
+      <label>Mã hồ sơ <input name="code" placeholder="PT-…" required></label>
+      <label>Giờ hoạt động mới <input name="hours" maxlength="200"></label>
+      <label>Giá mới <input name="price" maxlength="200"></label>
+      <label class="full">Mô tả cập nhật <textarea name="description" rows="3" maxlength="2500"></textarea></label>
+    </div>
+    <div class="p-actions"><button class="p-btn p-btn--gold" type="submit">Gửi cập nhật</button><span class="p-msg" id="updateMsg"></span></div>
+  </form>
+</section>
+
+<section class="p-section p-section--alt" id="partners">
+  <div class="p-head"><p class="p-kicker">04 · Đối tác đã duyệt</p><h2>Đối tác trên My VIETNAM</h2><p>Chỉ hồ sơ đã được duyệt mới xuất hiện tại đây. Lượt quan tâm là số lần người xem bấm “Quan tâm”.</p></div>
+  <div id="partnerList" class="p-list"><p class="p-empty">Đang tải…</p></div>
+</section>
+</main>
+
+<footer class="p-foot">
+  <p>My VIETNAM 3.0 · Cổng đối tác · Hồ sơ do đối tác cung cấp, admin duyệt trước khi công khai.</p>
+  <a href="index.html">Về trang chủ</a>
+</footer>
+<script src="js/partner.js"></script>
+</body>
+</html>

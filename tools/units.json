@@ -1,0 +1,172 @@
+[
+ {
+  "id": "tuyen-quang",
+  "name": "Tuyên Quang",
+  "region": "bac"
+ },
+ {
+  "id": "cao-bang",
+  "name": "Cao Bằng",
+  "region": "bac"
+ },
+ {
+  "id": "lao-cai",
+  "name": "Lào Cai",
+  "region": "bac"
+ },
+ {
+  "id": "lai-chau",
+  "name": "Lai Châu",
+  "region": "bac"
+ },
+ {
+  "id": "dien-bien",
+  "name": "Điện Biên",
+  "region": "bac"
+ },
+ {
+  "id": "son-la",
+  "name": "Sơn La",
+  "region": "bac"
+ },
+ {
+  "id": "phu-tho",
+  "name": "Phú Thọ",
+  "region": "bac"
+ },
+ {
+  "id": "thai-nguyen",
+  "name": "Thái Nguyên",
+  "region": "bac"
+ },
+ {
+  "id": "lang-son",
+  "name": "Lạng Sơn",
+  "region": "bac"
+ },
+ {
+  "id": "ha-noi",
+  "name": "Hà Nội",
+  "region": "bac"
+ },
+ {
+  "id": "bac-ninh",
+  "name": "Bắc Ninh",
+  "region": "bac"
+ },
+ {
+  "id": "quang-ninh",
+  "name": "Quảng Ninh",
+  "region": "bac"
+ },
+ {
+  "id": "hai-phong",
+  "name": "Hải Phòng",
+  "region": "bac"
+ },
+ {
+  "id": "hung-yen",
+  "name": "Hưng Yên",
+  "region": "bac"
+ },
+ {
+  "id": "ninh-binh",
+  "name": "Ninh Bình",
+  "region": "bac"
+ },
+ {
+  "id": "thanh-hoa",
+  "name": "Thanh Hóa",
+  "region": "trung"
+ },
+ {
+  "id": "nghe-an",
+  "name": "Nghệ An",
+  "region": "trung"
+ },
+ {
+  "id": "ha-tinh",
+  "name": "Hà Tĩnh",
+  "region": "trung"
+ },
+ {
+  "id": "quang-tri",
+  "name": "Quảng Trị",
+  "region": "trung"
+ },
+ {
+  "id": "hue",
+  "name": "Huế",
+  "region": "trung"
+ },
+ {
+  "id": "da-nang",
+  "name": "Đà Nẵng",
+  "region": "trung"
+ },
+ {
+  "id": "quang-ngai",
+  "name": "Quảng Ngãi",
+  "region": "trung"
+ },
+ {
+  "id": "khanh-hoa",
+  "name": "Khánh Hòa",
+  "region": "trung"
+ },
+ {
+  "id": "gia-lai",
+  "name": "Gia Lai",
+  "region": "trung"
+ },
+ {
+  "id": "dak-lak",
+  "name": "Đắk Lắk",
+  "region": "trung"
+ },
+ {
+  "id": "lam-dong",
+  "name": "Lâm Đồng",
+  "region": "trung"
+ },
+ {
+  "id": "tp-hcm",
+  "name": "TP. Hồ Chí Minh",
+  "region": "nam"
+ },
+ {
+  "id": "dong-nai",
+  "name": "Đồng Nai",
+  "region": "nam"
+ },
+ {
+  "id": "tay-ninh",
+  "name": "Tây Ninh",
+  "region": "nam"
+ },
+ {
+  "id": "can-tho",
+  "name": "Cần Thơ",
+  "region": "nam"
+ },
+ {
+  "id": "vinh-long",
+  "name": "Vĩnh Long",
+  "region": "nam"
+ },
+ {
+  "id": "dong-thap",
+  "name": "Đồng Tháp",
+  "region": "nam"
+ },
+ {
+  "id": "an-giang",
+  "name": "An Giang",
+  "region": "nam"
+ },
+ {
+  "id": "ca-mau",
+  "name": "Cà Mau",
+  "region": "nam"
+ }
+]
