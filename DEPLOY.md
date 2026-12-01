@@ -38,6 +38,7 @@ $MYVIETNAM_DATA_DIR/
   notifications/notifications.json
   music/music.json
   music/uploads/
+  site/background.json + site/background-*.mp4|webm
   review-queue/docx-images/   # ảnh cẩm nang DOCX (không bắt buộc; thiếu sẽ dùng ảnh dự phòng)
 ```
 

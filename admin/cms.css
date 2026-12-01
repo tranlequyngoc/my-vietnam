@@ -187,3 +187,7 @@ tr:hover td{background:#FDFBF5}
   #userCreate{grid-template-columns:1fr!important}
   #musicAdd{grid-template-columns:1fr!important}
 }
+
+/* Video nền */
+.bg-preview video{display:block;width:min(640px,100%);max-height:320px;border-radius:12px;background:#04171C;box-shadow:0 12px 30px rgba(18,52,59,.15)}
+.bg-preview p{font-size:10.5px;color:var(--muted);margin:6px 0 0}

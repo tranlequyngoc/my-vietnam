@@ -40,6 +40,9 @@ const BACKUP_FILE = path.join(DATA_DIR, 'content.backup.json');
 const REVIEW_DIR = path.join(DATA_ROOT, 'reviews');
 const REVIEW_FILE = path.join(REVIEW_DIR, 'reviews.json');
 const REVIEW_BACKUP = path.join(REVIEW_DIR, 'reviews.backup.json');
+const SITE_DIR = path.join(DATA_ROOT, 'site');
+const SITE_FILE = path.join(SITE_DIR, 'background.json');
+const DEFAULT_BACKGROUND = 'video/hero-intro.mp4';
 const PASSCODE = process.env.MYVIETNAM_ADMIN_PASS || '';
 const PORT = Number(process.env.PORT || process.env.MYVIETNAM_PORT || 8788);
 const HOST = process.env.HOST || process.env.MYVIETNAM_HOST || '0.0.0.0';
@@ -125,6 +128,37 @@ function json(res, code, body) {
   res.end(data);
 }
 
+function serveMedia(req, res, abs, mime) {
+  let stat;
+  try { stat = fs.statSync(abs); } catch (e) { json(res, 404, { error: 'not-found' }); return; }
+  const range = req.headers.range || '';
+  const headers = Object.assign({
+    'Content-Type': mime || 'application/octet-stream',
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, max-age=3600'
+  }, securityHeaders());
+  if (range) {
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (!m) { res.writeHead(416, Object.assign({ 'Content-Range': 'bytes */' + stat.size }, headers)); res.end(); return; }
+    let start = m[1] === '' ? 0 : Number(m[1]);
+    let end = m[2] === '' ? stat.size - 1 : Number(m[2]);
+    if (isNaN(start) || isNaN(end) || start > end || start >= stat.size) {
+      res.writeHead(416, Object.assign({ 'Content-Range': 'bytes */' + stat.size }, headers)); res.end(); return;
+    }
+    end = Math.min(end, stat.size - 1);
+    headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + stat.size;
+    headers['Content-Length'] = end - start + 1;
+    res.writeHead(206, headers);
+    if (req.method === 'HEAD') { res.end(); return; }
+    fs.createReadStream(abs, { start, end }).pipe(res);
+    return;
+  }
+  headers['Content-Length'] = stat.size;
+  res.writeHead(200, headers);
+  if (req.method === 'HEAD') { res.end(); return; }
+  fs.createReadStream(abs).pipe(res);
+}
+
 function ensureStore() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(DATA_FILE)) {
@@ -170,6 +204,32 @@ function writeReviews(d) {
   if (fs.existsSync(REVIEW_FILE)) fs.copyFileSync(REVIEW_FILE, REVIEW_BACKUP);
   fs.renameSync(tmp, REVIEW_FILE);
   return d;
+}
+
+function ensureSite() {
+  fs.mkdirSync(SITE_DIR, { recursive: true });
+}
+function readBackground() {
+  ensureSite();
+  try {
+    const d = JSON.parse(fs.readFileSync(SITE_FILE, 'utf8'));
+    if (!d || !d.file) return null;
+    if (!fs.existsSync(path.join(SITE_DIR, d.file))) return null;
+    return d;
+  } catch (e) { return null; }
+}
+function writeBackground(d) {
+  ensureSite();
+  const tmp = SITE_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(d, null, 2));
+  fs.renameSync(tmp, SITE_FILE);
+  return d;
+}
+function backgroundPublic() {
+  const d = readBackground();
+  return d
+    ? { isCustom: true, src: '/media/site/' + d.file, updatedAt: d.updatedAt, size: d.size || 0 }
+    : { isCustom: false, src: DEFAULT_BACKGROUND, updatedAt: null, size: 0 };
 }
 
 function readBody(req, limit) {
@@ -544,6 +604,47 @@ const server = http.createServer(async (req, res) => {
     /* Nhạc theo tỉnh — công khai để trình phát tải danh sách. */
     if (pathname === '/api/music' && req.method === 'GET') {
       return json(res, 200, MusicStore.publicView(MusicStore.read()));
+    }
+
+    if (pathname === '/api/site/background' && req.method === 'GET') {
+      return json(res, 200, backgroundPublic());
+    }
+
+    if (pathname === '/api/admin/background' && req.method === 'GET') {
+      if (!auth(req, res, ['admin'])) return;
+      return json(res, 200, Object.assign({ ok: true, defaultSrc: DEFAULT_BACKGROUND }, backgroundPublic()));
+    }
+
+    if (pathname === '/api/admin/background' && req.method === 'POST') {
+      if (!auth(req, res, ['admin'])) return;
+      const body = await readBody(req, 100 * 1024 * 1024);
+      const mime = String(body.mime || '').toLowerCase();
+      const ext = mime === 'video/mp4' ? '.mp4' : mime === 'video/webm' ? '.webm' : '';
+      if (!ext) return json(res, 400, { error: 'video-type-not-allowed' });
+      const raw = String(body.data || '').replace(/^data:[^;]+;base64,/, '');
+      const buf = Buffer.from(raw, 'base64');
+      if (!buf.length) return json(res, 400, { error: 'video-required' });
+      if (buf.length > 60 * 1024 * 1024) return json(res, 400, { error: 'video-too-large' });
+      ensureSite();
+      const file = 'background-' + Date.now().toString(36) + ext;
+      fs.writeFileSync(path.join(SITE_DIR, file), buf);
+      const old = readBackground();
+      const rec = {
+        file, mime, size: buf.length,
+        originalName: String(body.filename || 'background' + ext).slice(0, 160),
+        updatedAt: new Date().toISOString()
+      };
+      writeBackground(rec);
+      if (old && old.file) { try { fs.unlinkSync(path.join(SITE_DIR, old.file)); } catch (e) {} }
+      return json(res, 200, Object.assign({ ok: true }, backgroundPublic()));
+    }
+
+    if (pathname === '/api/admin/background' && req.method === 'DELETE') {
+      if (!auth(req, res, ['admin'])) return;
+      const old = readBackground();
+      if (old && old.file) { try { fs.unlinkSync(path.join(SITE_DIR, old.file)); } catch (e) {} }
+      try { if (fs.existsSync(SITE_FILE)) fs.unlinkSync(SITE_FILE); } catch (e) {}
+      return json(res, 200, Object.assign({ ok: true }, backgroundPublic()));
     }
 
     if (pathname === '/api/content' && req.method === 'GET') {
@@ -938,6 +1039,12 @@ const server = http.createServer(async (req, res) => {
       let writable = true;
       try { fs.accessSync(DATA_ROOT, fs.constants.W_OK); } catch (e) { writable = false; }
       return json(res, 200, { ok: true, storage: 'file', writable, updatedAt: readStore().updatedAt });
+    }
+
+    if (pathname.startsWith('/media/site/') && (req.method === 'GET' || req.method === 'HEAD')) {
+      const base = path.basename(pathname.slice('/media/site/'.length));
+      if (!/^background-[a-z0-9]+\.(mp4|webm)$/i.test(base)) return json(res, 404, { error: 'not-found' });
+      return serveMedia(req, res, path.join(SITE_DIR, base), base.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4');
     }
 
     if (pathname.startsWith('/media/music/') && (req.method === 'GET' || req.method === 'HEAD')) {

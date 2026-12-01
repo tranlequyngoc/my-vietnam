@@ -27,6 +27,8 @@ node server.js               # http://127.0.0.1:8788/
 - Bộ lọc theo chủ đề (Di sản · Chữa lành · Săn mây · Ẩm thực · Biển đảo · Check-in) lọc theo tag của đơn vị;
   tìm kiếm tỉnh cũ, đơn vị mới, điểm nổi tiếng, món ăn.
 - Hiển thị rõ **QĐ. Hoàng Sa** và **QĐ. Trường Sa** bằng cụm đảo, vùng đứt nét và nhãn “vị trí ước lược”; nhãn luôn hiện trên bản đồ toàn quốc.
+- Khi mở tỉnh, panel trái hiện **bản đồ hành chính cấp quận/huyện** (34 đơn vị, dữ liệu geoBoundaries 2020); nút “Mở bản đồ lớn” xem toàn màn hình kèm inset hai quần đảo.
+- Nguồn ranh giới: geoBoundaries VNM ADM2 (2020), CC BY 3.0 IGO, OCHA ROAP / Chính phủ Việt Nam. Tên quận/huyện bổ sung dấu từ provinces.open-api.vn.
 
 ### 2. Destination Hub của đơn vị
 - Tên đơn vị, loại hình (Tỉnh / Thành phố trực thuộc TW), **hình thành từ những tỉnh nào**,
@@ -119,6 +121,7 @@ concept, mẹo tránh đông) · Ăn gì quanh đây · 3 nút hành động (l�
 - **Người dùng**: admin tạo tài khoản, cấp `admin`/`editor`/`user`, khóa/mở khóa, xóa; không hiển thị mật khẩu/hash.
 - **Thông báo**: đối tác gửi hồ sơ, đánh giá mới, người dùng mới hiện ngay trong CMS (poll 15 giây, badge số chưa đọc).
 - **Nhạc theo tỉnh**: thêm URL/file audio cho từng tỉnh; khi mở tỉnh sẽ phát bài tỉnh và tắt nhạc miền; tỉnh chưa có bài → nhạc nền.
+- **Video nền**: admin tải MP4/WebM (tối đa 60MB) trong CMS → Video nền; lưu `data/site/`, tự áp dụng khi tải lại trang; có nút về video mặc định.
 - Không chạy server = CMS không hoạt động; không còn lưu tạm localStorage để tránh mất dữ liệu/không an toàn.
 - Bài đã đăng hiện trong mục **Bài viết** ngoài site; khách có thể **Gửi đóng góp** (luôn vào hàng chờ duyệt).
 
@@ -192,6 +195,9 @@ js/i18n.js                 Lớp song ngữ Việt–Anh cho giao diện
 js/rich-guide.js           Cẩm nang chi tiết 3 địa phương: tìm kiếm, lọc, chi tiết, nguồn
 js/data-guides/*.js        Dữ liệu cẩm nang Huế / Đà Nẵng / Quảng Trị (tải theo nhu cầu)
 js/unit-photos.js          Ảnh đại diện 34 đơn vị cho tooltip hover
+js/province-maps/*.js      Bản đồ quận/huyện 34 đơn vị (tải theo nhu cầu)
+tools/build-province-maps.js Sinh bản đồ quận/huyện từ geoBoundaries
+tools/geo/                 Tên quận/huyện tiếng Việt + ghi chú nguồn
 tools/build-rich-guides.py Nhập 3 DOCX → js/data-guides + manifest ảnh chờ duyệt
 tools/enrich-batch.py      Bổ sung Wikipedia/Wikimedia theo lô
 tools/fetch-unit-photos.py Ảnh đại diện 34 đơn vị

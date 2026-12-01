@@ -1,13 +1,13 @@
 /* Service Worker — My VIETNAM 2.0 (K1 Offline Explorer)
    Chiến lược: cache-first cho tài nguyên tĩnh; network-first cho điều hướng HTML.
    Bản demo cache lõi + gói offline do người dùng chọn tải. */
-const CACHE_NAME = 'myvietnam-v2-' + '20261202d';
+const CACHE_NAME = 'myvietnam-v2-' + '20261202g';
 const CORE_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './css/style.css?v=12',
   './css/features.css?v=42',
-  './css/home-2026.css?v=17',
+  './css/home-2026.css?v=18',
   './css/auth.css?v=1',
   './img/icon.svg',
   './img/photo-fallback.svg',
@@ -26,7 +26,7 @@ const CORE_ASSETS = [
   './js/photos.js?v=9',
   './js/audio.js?v=8',
   './js/music.js?v=14',
-  './js/app.js?v=33',
+  './js/app.js?v=35',
   './js/auth.js?v=1',
   './js/img-fallback.js?v=1',
   './js/chat.js?v=20',
@@ -58,7 +58,7 @@ const CORE_ASSETS = [
   './js/ai-intelligence.js?v=3',
   './js/reviews.js?v=2',
   './js/home-2026.js?v=6',
-  './js/intro-video.js?v=7',
+  './js/intro-video.js?v=8',
   './js/admin-gate.js?v=2',
   './js/unit-photos.js?v=1',
   './js/data-guides/manifest.js?v=5',

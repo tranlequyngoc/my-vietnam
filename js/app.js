@@ -945,6 +945,93 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
     if (window.Music) window.Music.duck(!!on);
   }
 
+  /* ---------------------------------------------------------- province maps */
+  const PM_PALETTE = ['#F6D99F', '#BFE3D2', '#F1B7A5', '#C9C3E8', '#F0E2A6', '#B7DCEB', '#E5C6A8', '#CDE8C2', '#F3C9D8', '#C7D8F2'];
+  const pmCache = {};
+  const pmWait = {};
+
+  function loadProvinceMap(key, cb) {
+    if (window.ProvinceMaps && window.ProvinceMaps[key]) return cb(window.ProvinceMaps[key]);
+    if (pmCache[key]) return cb(pmCache[key]);
+    if (pmWait[key]) { pmWait[key].push(cb); return; }
+    pmWait[key] = [cb];
+    const s = document.createElement('script');
+    s.src = 'js/province-maps/' + encodeURIComponent(key) + '.js?v=2';
+    s.onload = function () {
+      const map = (window.ProvinceMaps && window.ProvinceMaps[key]) || null;
+      if (map) pmCache[key] = map;
+      (pmWait[key] || []).forEach((fn) => { try { fn(map); } catch (e) {} });
+      delete pmWait[key];
+    };
+    s.onerror = function () {
+      (pmWait[key] || []).forEach((fn) => { try { fn(null); } catch (e) {} });
+      delete pmWait[key];
+    };
+    document.head.appendChild(s);
+  }
+
+  function provinceMapSvg(map, large) {
+    if (!map || !map.districts || !map.districts.length) return '';
+    const total = map.districts.reduce((a, d) => a + (d.area || 0), 0) || 1;
+    const threshold = large ? 0.006 : 0.055;
+    const labels = map.districts.filter((d) => d.area / total >= threshold).slice(0, large ? 18 : 5);
+    const fs = large ? 9.5 : 5.6;
+    const paths = map.districts.map((d, i) => `<path class="pm-district" d="${d.d}" fill="${PM_PALETTE[i % PM_PALETTE.length]}" stroke="#fff" stroke-width="${large ? 0.9 : 0.7}"><title>${esc(d.name)}</title></path>`).join('');
+    const texts = labels.map((d) => `<text class="pm-label" x="${d.cx}" y="${d.cy}" font-size="${fs}">${esc(d.name)}</text>`).join('');
+    const inset = large ? `
+      <g class="pm-inset" transform="translate(${Math.max(8, map.width - 158)},18)">
+        <rect width="142" height="88" rx="6" fill="#FFFDF7" stroke="#8FB6BE" stroke-width=".8" opacity=".97"/>
+        <text x="71" y="14" class="pm-inset-title">QĐ. HOÀNG SA · TRƯỜNG SA</text>
+        <ellipse cx="38" cy="43" rx="22" ry="12" fill="rgba(231,193,132,.12)" stroke="#C9974F" stroke-width=".8" stroke-dasharray="3 2"/>
+        <ellipse cx="101" cy="61" rx="28" ry="14" fill="rgba(231,193,132,.12)" stroke="#C9974F" stroke-width=".8" stroke-dasharray="3 2"/>
+        <circle cx="31" cy="41" r="1.8" fill="#C9974F"/><circle cx="45" cy="46" r="1.5" fill="#C9974F"/>
+        <circle cx="94" cy="59" r="1.7" fill="#C9974F"/><circle cx="109" cy="65" r="1.6" fill="#C9974F"/>
+        <text x="71" y="79" class="pm-inset-sub">Việt Nam · vị trí ước lược</text>
+      </g>` : '';
+    return `<svg class="pm-svg${large ? ' is-large' : ''}" viewBox="${map.viewBox}" role="img" aria-label="Bản đồ hành chính ${esc(map.name)}" preserveAspectRatio="xMidYMid meet">
+      <rect width="${map.width}" height="${map.height}" fill="#EAF5F7"/>
+      <g class="pm-shape">${paths}</g>
+      <g class="pm-labels">${texts}</g>
+      ${inset}
+    </svg>`;
+  }
+
+  let pmOverlay = null;
+  function buildProvinceMapModal() {
+    if (pmOverlay) return;
+    pmOverlay = document.createElement('div');
+    pmOverlay.className = 'pm-overlay';
+    pmOverlay.id = 'provinceMapModal';
+    pmOverlay.hidden = true;
+    pmOverlay.innerHTML = `<div class="pm-backdrop" data-pm-close></div>
+      <section class="pm-panel" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+        <header class="pm-head"><div><p class="pm-kicker">Bản đồ hành chính</p><h2 id="pmTitle">Đơn vị</h2></div><button class="pm-close" type="button" data-pm-close aria-label="Đóng">✕</button></header>
+        <div class="pm-canvas" id="pmCanvas"><p class="pm-loading">Đang tải bản đồ…</p></div>
+        <p class="pm-credit">Ranh giới quận/huyện: geoBoundaries VNM ADM2 (2020) · CC BY 3.0 IGO · OCHA ROAP / Chính phủ Việt Nam. QĐ. Hoàng Sa và QĐ. Trường Sa hiển thị ở vị trí ước lược.</p>
+      </section>`;
+    document.body.appendChild(pmOverlay);
+    pmOverlay.addEventListener('click', (e) => { if (e.target.closest('[data-pm-close]')) closeProvinceMap(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pmOverlay && !pmOverlay.hidden) closeProvinceMap(); });
+  }
+  function openProvinceMap(key) {
+    const u = unitData(key);
+    if (!u) return;
+    buildProvinceMapModal();
+    pmOverlay.hidden = false;
+    document.body.classList.add('pm-open');
+    $('#pmTitle', pmOverlay).textContent = u.name;
+    const host = $('#pmCanvas', pmOverlay);
+    host.innerHTML = '<p class="pm-loading">Đang tải bản đồ…</p>';
+    loadProvinceMap(key, (map) => {
+      host.innerHTML = map ? provinceMapSvg(map, true) : '<p class="pm-loading">Chưa có dữ liệu bản đồ hành chính cho đơn vị này.</p>';
+    });
+  }
+  function closeProvinceMap() {
+    if (!pmOverlay) return;
+    pmOverlay.hidden = true;
+    document.body.classList.remove('pm-open');
+  }
+
   function showSpotlight(key) {
     const u = unitData(key);
     if (!u) return;
@@ -956,13 +1043,23 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
       document.body.appendChild(el);
     }
     const shots = PHOTOS.unitPhotos(key);
-    const photo = (shots[0] && (shots[0].img || shots[0].thumb)) || (window.UnitPhotos && window.UnitPhotos[key] && (window.UnitPhotos[key].img || window.UnitPhotos[key].thumb)) || unitPhoto(key);
-    el.innerHTML = `<div class="us-photo"><img src="${esc(photo)}" alt="${esc(u.name)}" loading="lazy">
-      <div class="us-cap"><small>${esc(REGION_LABEL[u.region] || 'Việt Nam')}</small><h2>${esc(u.name)}</h2></div></div>
+    el.innerHTML = `<div class="us-map" id="unitMapHost"><div class="us-map-loading">Đang tải bản đồ hành chính…</div>
+        <button class="us-map-open" type="button" data-province-map="${esc(key)}">Mở bản đồ lớn ↗</button>
+        <div class="us-cap"><small>${esc(REGION_LABEL[u.region] || 'Việt Nam')}</small><h2>${esc(u.name)}</h2></div></div>
       <p class="us-quote">${esc(u.intro || '')}</p>
       <div class="us-stats"><span><b>${unitDestinations(key).length}</b>điểm đến</span><span><b>${shots.length}</b>ảnh</span><span><b>${(u.foods || []).length}</b>đặc sản</span></div>
-      <p class="us-note">Ảnh: ${esc((shots[0] && shots[0].credit) || 'My VIETNAM')}</p>`;
+      <p class="us-note">Bản đồ hành chính · <span id="usMapCount">đang tải</span></p>`;
     el.hidden = false;
+    loadProvinceMap(key, (map) => {
+      const host = $('#unitMapHost');
+      if (!host) return;
+      if (!map) { host.querySelector('.us-map-loading').textContent = 'Chưa có dữ liệu bản đồ cho đơn vị này.'; return; }
+      const old = host.querySelector('.pm-svg, .us-map-loading');
+      if (old) old.remove();
+      host.insertAdjacentHTML('afterbegin', provinceMapSvg(map, false));
+      const count = $('#usMapCount');
+      if (count) count.textContent = map.districts.length + ' quận/huyện · vị trí ước lược';
+    });
   }
   function hideSpotlight() { const el = $('#unitSpotlight'); if (el) el.hidden = true; }
 
@@ -1025,6 +1122,8 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
         ${window.STORY && window.STORY[key] ? '<div class="hub-story-cta"><button class="btn btn--story" data-story="' + esc(key) + '"><span class="bs-ico">▶</span><span class="bs-text"><strong>Bắt đầu hành trình khám phá</strong><small>' + window.STORY[key].chapters.length + ' chương kể chuyện · có thuyết minh tiếng Việt</small></span></button></div>' : ''}
 
         ${window.RichGuideManifest && window.RichGuideManifest[key] ? `<div class="hub-story-cta"><button class="btn btn--rich" data-rich-guide="${esc(key)}"><span class="bs-ico">📖</span><span class="bs-text"><strong>Mở cẩm nang đầy đủ</strong><small>${window.RichGuideManifest[key].records} mục · nội dung gốc + ảnh có ghi nguồn</small></span></button></div>` : ''}
+
+        <div class="hub-map-cta"><button class="btn btn--ghost" data-province-map="${esc(key)}">🗺 Bản đồ hành chính ${esc(u.name)}</button></div>
 
         <div class="hub-visit-cta">
           ${visit
@@ -1539,6 +1638,12 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
     searchInput.addEventListener('input', (e) => doSearch(e.target.value));
     searchInput.addEventListener('blur', () => setTimeout(() => { searchResults.hidden = true; }, 180));
     document.addEventListener('click', (e) => { if (!e.target.closest('.search-wrap')) searchResults.hidden = true; });
+    document.addEventListener('click', (e) => {
+      const pm = e.target.closest('[data-province-map]');
+      if (!pm) return;
+      e.preventDefault();
+      openProvinceMap(pm.dataset.provinceMap);
+    });
 
     document.addEventListener('click', (e) => {
       const b = e.target.closest('[data-action]');
@@ -1622,6 +1727,7 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
     provGeo, pinPos, unitVB, allUnitKeys, unitGeo,
     openRegion, clearRegion, openLandmark, renderGallery, regionUnits, regionVB,
     openStory: (key) => (window.Story && window.Story.open ? window.Story.open(key) : null),
+    openProvinceMap,
     openPhotoSpot: (slug) => (window.PhotoSpot && window.PhotoSpot.open ? window.PhotoSpot.open(slug) : null),
     markVisited: (key, payload) => (window.Passport2 && window.Passport2.visit ? window.Passport2.visit(key, payload) : null),
     visitedUnits: () => (window.Passport2 && window.Passport2.visitedKeys ? window.Passport2.visitedKeys() : []),

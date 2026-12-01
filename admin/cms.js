@@ -19,7 +19,7 @@
   const VIEWS = Object.assign({
     all: 'Tổng quan', reviews: 'Đánh giá & bình luận', partnerApps: 'Hồ sơ đối tác',
     users: 'Người dùng', notifications: 'Thông báo', music: 'Nhạc theo tỉnh',
-    insights: 'Tourism Insight', settings: 'Cài đặt & lưu trữ'
+    insights: 'Tourism Insight', appearance: 'Video nền', settings: 'Cài đặt & lưu trữ'
   }, SECTIONS);
   const STATUS = { published: 'Đã đăng', draft: 'Bản nháp', archived: 'Lưu trữ' };
 
@@ -54,12 +54,12 @@
       : '<i></i><span>Mất kết nối máy chủ</span>';
   }
 
-  async function api(path, opts) {
+  async function api(path, opts, timeoutMs) {
     const o = Object.assign({ headers: {} }, opts || {});
     o.headers = Object.assign({ 'Content-Type': 'application/json' }, o.headers);
     if (token) o.headers.Authorization = 'Bearer ' + token;
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 6000);
+    const timer = setTimeout(() => ctl.abort(), timeoutMs || 6000);
     try {
       const r = await fetch(path, Object.assign(o, { signal: ctl.signal }));
       const data = await r.json().catch(() => ({}));
@@ -459,6 +459,52 @@
     };
   }
 
+
+  function appearanceHtml() {
+    if (role !== 'admin') return '<div style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px"><p class="muted">Chỉ quản trị viên mới đổi được video nền.</p></div>';
+    return `<div id="bgAdmin" style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;max-width:900px">
+      <h2 style="margin:0 0 4px;font-family:Georgia,serif">Video nền</h2>
+      <p class="muted" style="font-size:11.5px;margin:0 0 12px">Video phát hết một lần mỗi phiên rồi làm nền lặp. Hỗ trợ MP4/WebM, tối đa 60MB.</p>
+      <div id="bgPreviewWrap" class="bg-preview"><p class="muted">Đang tải…</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
+        <input type="file" id="bgFile" accept="video/mp4,video/webm">
+        <button class="btn btn--primary" id="bgUpload" type="button">Tải video mới</button>
+        <button class="btn btn--danger" id="bgReset" type="button">Về video mặc định</button>
+        <span class="muted" id="bgMsg" style="font-size:10px"></span>
+      </div>
+      <p class="muted" style="font-size:10px;margin-top:10px">Video lưu trên volume dữ liệu của server; người dùng cần tải lại trang để nhận video mới.</p>
+    </div>`;
+  }
+  async function loadAppearance() {
+    const host = document.getElementById('bgAdmin');
+    if (!host) return;
+    if (role !== 'admin') return;
+    const r = await api('/api/admin/background');
+    const wrap = document.getElementById('bgPreviewWrap');
+    if (!wrap) return;
+    if (!r.ok) { wrap.innerHTML = '<p class="muted">Không tải được cấu hình video.</p>'; return; }
+    const j = r.data || {};
+    wrap.innerHTML = `<video src="${esc(j.src)}" muted loop playsinline controls preload="metadata"></video>
+      <p class="muted">${j.isCustom ? 'Video admin · ' + (j.size ? (j.size / 1024 / 1024).toFixed(1) + ' MB' : '') : 'Video mặc định của website'}</p>`;
+    document.getElementById('bgUpload').onclick = async () => {
+      const file = document.getElementById('bgFile').files[0];
+      const msg = document.getElementById('bgMsg');
+      if (!file) { msg.textContent = 'Chọn file video trước.'; return; }
+      if (file.size > 60 * 1024 * 1024) { msg.textContent = 'File > 60MB.'; return; }
+      msg.textContent = 'Đang tải video…';
+      const data = await new Promise((resolve) => { const fr = new FileReader(); fr.onload = () => resolve(String(fr.result)); fr.readAsDataURL(file); });
+      const d = await api('/api/admin/background', { method: 'POST', body: JSON.stringify({ data, mime: file.type, filename: file.name }) }, 120000);
+      if (d.ok) { msg.textContent = 'Đã lưu video mới.'; loadAppearance(); toast('Đã đổi video nền'); }
+      else msg.textContent = 'Lỗi: ' + (d.data.error || d.status);
+    };
+    document.getElementById('bgReset').onclick = async () => {
+      if (!confirm('Quay về video nền mặc định?')) return;
+      const d = await api('/api/admin/background', { method: 'DELETE' });
+      if (d.ok) { toast('Đã về video mặc định'); loadAppearance(); }
+      else toast('Không đặt lại được');
+    };
+  }
+
   function render() {
     if (!state.loaded) return;
     $('#viewTitle').textContent = VIEWS[view] || 'CMS';
@@ -470,12 +516,14 @@
           ? 'Thông báo đối tác, đánh giá và người dùng mới'
           : view === 'music'
             ? 'Thêm nhạc riêng cho từng tỉnh; phát thay nhạc miền khi mở tỉnh'
+            : view === 'appearance'
+              ? 'Đổi video nền mở đầu/làm nền cho toàn bộ website'
             : 'Quản lý bài đăng theo từng phần · chỉ bài published mới hiển thị công khai';
     $$('.side-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.view === view));
     $$('[data-count]').forEach((el) => { el.textContent = countBy(el.dataset.count); });
     $('#cntAll').textContent = posts.length;
     $('#stats').innerHTML = statsHtml();
-    const panelView = ['settings', 'insights', 'reviews', 'partnerApps', 'users', 'notifications', 'music'].includes(view);
+    const panelView = ['settings', 'insights', 'reviews', 'partnerApps', 'users', 'notifications', 'music', 'appearance'].includes(view);
     $('#stats').hidden = panelView;
     $('#listWrap').hidden = panelView;
     if (panelView) {
@@ -488,12 +536,14 @@
         : view === 'partnerApps' ? partnerAppsHtml()
         : view === 'users' ? usersHtml()
         : view === 'notifications' ? notificationsHtml()
-        : musicHtml();
+        : view === 'music' ? musicHtml()
+        : appearanceHtml();
       if (view === 'reviews') loadReviewsInto();
       if (view === 'partnerApps') loadPartnerApps();
       if (view === 'users') loadUsers();
       if (view === 'notifications') loadNotifications();
       if (view === 'music') loadMusic();
+      if (view === 'appearance') loadAppearance();
       $$('#settingsPanel [id^=btn]').forEach((b) => {
         if (b.id === 'btnExport2') b.onclick = exportJson;
         if (b.id === 'btnImport2') b.onclick = () => $('#importFile').click();

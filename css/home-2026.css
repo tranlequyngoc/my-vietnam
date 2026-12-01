@@ -389,3 +389,56 @@ body.unit-focus .filters{opacity:0!important;visibility:hidden!important;pointer
 
 /* Ảnh lỗi → ảnh dự phòng, không hiện icon vỡ */
 img.img-fallback{object-fit:cover;background:#0B3A38}
+
+/* Bản đồ hành chính tỉnh trong spotlight + modal lớn */
+.us-map{
+  position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3;
+  background:#EAF5F7;border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 24px 54px rgba(0,8,10,.42);pointer-events:auto;
+}
+.us-map .pm-svg{display:block;width:100%;height:100%}
+.us-map::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,22,28,.02) 45%,rgba(4,22,28,.82) 100%);
+}
+.us-map .us-cap{bottom:13px;left:14px;right:14px}
+.us-map .us-cap h2{font-size:26px}
+.us-map-open{
+  position:absolute;top:10px;right:10px;z-index:3;padding:6px 9px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.55);background:rgba(4,22,28,.55);color:#fff;
+  font-size:8.5px;font-weight:700;letter-spacing:.2px;backdrop-filter:blur(8px);
+}
+.us-map-open:hover{background:#fff;color:#123C32}
+.us-map-loading{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;color:#527A80;z-index:1}
+.pm-district{stroke-linejoin:round;transition:filter .2s,opacity .2s}
+.pm-district:hover{filter:brightness(1.08) drop-shadow(0 1px 2px rgba(0,0,0,.2));cursor:pointer}
+.pm-label{
+  fill:#163A31;font-family:"Be Vietnam Pro",Arial,sans-serif;font-weight:700;text-anchor:middle;
+  paint-order:stroke;stroke:#fff;stroke-width:2.2px;stroke-linejoin:round;pointer-events:none;
+}
+.pm-inset-title{fill:#12343B;font-size:6.4px;font-weight:800;letter-spacing:.2px;text-anchor:middle;font-family:"Be Vietnam Pro",Arial,sans-serif}
+.pm-inset-sub{fill:#6E8578;font-size:4.8px;text-anchor:middle;font-family:"Be Vietnam Pro",Arial,sans-serif}
+
+.pm-overlay{position:fixed;inset:0;z-index:460;display:grid;place-items:center;padding:clamp(10px,2vw,24px)}
+.pm-overlay[hidden]{display:none}
+.pm-backdrop{position:absolute;inset:0;background:rgba(2,14,18,.72);backdrop-filter:blur(8px)}
+.pm-panel{
+  position:relative;width:min(940px,96vw);height:min(86dvh,780px);display:flex;flex-direction:column;
+  border-radius:22px;overflow:hidden;background:#FFFDF7;box-shadow:0 40px 100px rgba(0,0,0,.6);
+}
+.pm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #E4DCCB;background:linear-gradient(135deg,#FFFDF7,#EEF6F0)}
+.pm-kicker{margin:0 0 2px;font-size:8.5px;letter-spacing:1.7px;text-transform:uppercase;font-weight:800;color:#A9823F}
+.pm-head h2{margin:0;font-family:Georgia,serif;font-size:clamp(22px,3vw,32px);color:#123C32}
+.pm-close{width:34px;height:34px;border-radius:50%;border:1px solid #E0D6C3;background:#fff;color:#3A4A43}
+.pm-close:hover{background:#123C32;color:#fff}
+.pm-canvas{flex:1;min-height:0;display:grid;place-items:center;background:#EAF5F7;padding:8px}
+.pm-canvas .pm-svg{width:100%;height:100%;max-width:100%;max-height:100%}
+.pm-loading{font-size:12px;color:#527A80}
+.pm-credit{margin:0;padding:10px 18px;font-size:9px;line-height:1.55;color:#6E8578;background:#fff}
+body.pm-open{overflow:hidden}
+.hub-map-cta{margin-top:12px}
+@media (max-width:900px){
+  .pm-panel{width:100%;height:100dvh;border-radius:0}
+  .pm-head{padding:12px 14px}
+  .pm-credit{font-size:8px;padding:8px 12px}
+}
