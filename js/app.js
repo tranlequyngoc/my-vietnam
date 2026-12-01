@@ -987,7 +987,14 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
         <circle cx="31" cy="41" r="1.8" fill="#C9974F"/><circle cx="45" cy="46" r="1.5" fill="#C9974F"/>
         <circle cx="94" cy="59" r="1.7" fill="#C9974F"/><circle cx="109" cy="65" r="1.6" fill="#C9974F"/>
         <text x="71" y="79" class="pm-inset-sub">Việt Nam · vị trí ước lược</text>
-      </g>` : '';
+      </g>` : `
+      <g class="pm-inset is-mini" transform="translate(${Math.max(6, map.width - 84)},10)">
+        <rect width="78" height="46" rx="4" fill="#FFFDF7" stroke="#8FB6BE" stroke-width=".6" opacity=".96"/>
+        <text x="39" y="9" class="pm-inset-title" font-size="4.2">HOÀNG SA · TRƯỜNG SA</text>
+        <ellipse cx="22" cy="25" rx="12" ry="7" fill="rgba(231,193,132,.12)" stroke="#C9974F" stroke-width=".6" stroke-dasharray="2 1.5"/>
+        <ellipse cx="56" cy="34" rx="16" ry="8" fill="rgba(231,193,132,.12)" stroke="#C9974F" stroke-width=".6" stroke-dasharray="2 1.5"/>
+        <circle cx="18" cy="24" r="1.1" fill="#C9974F"/><circle cx="53" cy="33" r="1.1" fill="#C9974F"/>
+      </g>`;
     return `<svg class="pm-svg${large ? ' is-large' : ''}" viewBox="${map.viewBox}" role="img" aria-label="Bản đồ hành chính ${esc(map.name)}" preserveAspectRatio="xMidYMid meet">
       <rect width="${map.width}" height="${map.height}" fill="#EAF5F7"/>
       <g class="pm-shape">${paths}</g>
