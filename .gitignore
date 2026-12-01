@@ -6,3 +6,5 @@ release/
 *.log
 node_modules/
 __pycache__/
+
+system-commandline-sentinel-files/
