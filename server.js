@@ -296,6 +296,17 @@ async function wikiSearch(q, lang) {
   } finally { clearTimeout(timer); }
 }
 
+/* Sau reverse proxy (Render/Railway/Fly/nginx), socket IP là IP nội bộ của proxy.
+   Chỉ tin X-Forwarded-For khi hosting đặt MYVIETNAM_TRUST_PROXY=1. */
+const TRUST_PROXY = /^(1|true|yes|on)$/i.test(process.env.MYVIETNAM_TRUST_PROXY || '');
+function clientIp(req) {
+  if (TRUST_PROXY) {
+    const xff = req.headers['x-forwarded-for'];
+    if (xff) return String(xff).split(',')[0].trim().slice(0, 80) || 'unknown';
+  }
+  return req.socket.remoteAddress || 'unknown';
+}
+
 function readBody(req, limit) {
   return new Promise((resolve, reject) => {
     let size = 0;
@@ -593,7 +604,7 @@ const server = http.createServer(async (req, res) => {
 
   try {
     if (pathname === '/api/login' && req.method === 'POST') {
-      const ip = req.socket.remoteAddress || 'unknown';
+      const ip = clientIp(req);
       if (!loginAllowed(ip)) return json(res, 429, { error: 'too-many-attempts' });
       const body = await readBody(req, 4096);
       const given = Buffer.from(String(body.passcode || ''));
@@ -606,7 +617,7 @@ const server = http.createServer(async (req, res) => {
 
     /* ---------------------------------------------------------- user auth */
     if (pathname === '/api/auth/register' && req.method === 'POST') {
-      const ip = req.socket.remoteAddress || 'unknown';
+      const ip = clientIp(req);
       if (!registerAllowed(ip)) return json(res, 429, { error: 'too-many-registrations' });
       const body = await readBody(req, 16 * 1024);
       let user;
@@ -623,7 +634,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/auth/login' && req.method === 'POST') {
-      const ip = req.socket.remoteAddress || 'unknown';
+      const ip = clientIp(req);
       if (!userLoginAllowed(ip)) return json(res, 429, { error: 'too-many-attempts' });
       const body = await readBody(req, 8192);
       const user = UserStore.verify(body.email, body.password);
@@ -676,7 +687,7 @@ const server = http.createServer(async (req, res) => {
 
     /* Wikipedia: tra cứu công khai, giới hạn nhẹ và cache 30 phút. */
     if (pathname === '/api/wiki' && req.method === 'GET') {
-      const ip = req.socket.remoteAddress || 'unknown';
+      const ip = clientIp(req);
       const now = Date.now();
       const row = wikiHits.get(ip) || { count: 0, reset: now + 3600000 };
       if (now > row.reset) { row.count = 0; row.reset = now + 3600000; }
@@ -959,7 +970,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/partners' && req.method === 'POST') {
-      const ip = req.socket.remoteAddress || 'unknown';
+      const ip = clientIp(req);
       const now = Date.now();
       const row = partnerHits.get(ip) || { count: 0, reset: now + 3600000 };
       if (now > row.reset) { row.count = 0; row.reset = now + 3600000; }
@@ -1024,7 +1035,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/reviews' && req.method === 'POST') {
-      const ip = req.socket.remoteAddress || 'unknown';
+      const ip = clientIp(req);
       const now = Date.now();
       const row = reviewHits.get(ip) || { count: 0, reset: now + 3600000 };
       if (now > row.reset) { row.count = 0; row.reset = now + 3600000; }
@@ -1074,7 +1085,7 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/api/chat' && req.method === 'POST') {
       if (!authUser(req, res)) return;
-      const ip = req.socket.remoteAddress || 'unknown';
+      const ip = clientIp(req);
       const now = Date.now();
       const row = aiHits.get(ip) || { count: 0, reset: now + 3600000 };
       if (now > row.reset) { row.count = 0; row.reset = now + 3600000; }
@@ -1126,7 +1137,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/contribute' && req.method === 'POST') {
-      const ip = req.socket.remoteAddress || 'unknown';
+      const ip = clientIp(req);
       const now = Date.now();
       const row = contributeHits.get(ip) || { count: 0, reset: now + 3600000 };
       if (now > row.reset) { row.count = 0; row.reset = now + 3600000; }
@@ -1226,4 +1237,14 @@ server.listen(PORT, HOST, () => {
   console.log('MY VIETNAM CMS: http://' + HOST + ':' + PORT + '/');
   console.log('Admin: /admin/cms.html  |  Storage:', DATA_ROOT);
   console.log('Data dir writable:', (() => { try { fs.accessSync(DATA_ROOT, fs.constants.W_OK); return 'yes'; } catch (e) { return 'NO'; } })());
+  console.log('Trust proxy:', TRUST_PROXY ? 'yes' : 'no');
 });
+
+/* Hosting (Render/Railway/Fly/Docker) gửi SIGTERM khi deploy; đóng server gọn gàng. */
+function shutdown(signal) {
+  console.log(signal + ' received — shutting down');
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 5000).unref();
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

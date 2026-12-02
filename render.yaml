@@ -1,0 +1,28 @@
+# Render Blueprint — https://render.com/deploy?repo=https://github.com/tranlequyngoc/my-vietnam
+# Cần plan Starter (hoặc cao hơn) để gắn Persistent Disk. Free tier không có disk:
+# dữ liệu sẽ mất sau mỗi lần deploy/restart.
+services:
+  - type: web
+    name: my-vietnam
+    runtime: docker
+    plan: starter
+    region: singapore
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: MYVIETNAM_DATA_DIR
+        value: /data
+      - key: MYVIETNAM_TRUST_PROXY
+        value: "1"
+      - key: MYVIETNAM_ADMIN_PASS
+        sync: false
+      - key: MYVIETNAM_SITE_URL
+        sync: false
+    disk:
+      name: myvietnam-data
+      mountPath: /data
+      sizeGB: 1
