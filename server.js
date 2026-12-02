@@ -10,6 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const vm = require('vm');
 
 const ROOT = __dirname;
@@ -69,11 +70,13 @@ try {
 
 const UNIT_IDS = new Set();
 const UNIT_LIST = [];
+const UNIT_NAME = new Map();
 try {
   JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'units.json'), 'utf8')).forEach((u) => {
     if (!u || !u.id) return;
     UNIT_IDS.add(String(u.id));
     UNIT_LIST.push({ id: String(u.id), name: String(u.name || u.id), no: u.no || '' });
+    UNIT_NAME.set(String(u.id), String(u.name || u.id));
   });
 } catch (e) {}
 
@@ -86,6 +89,10 @@ const aiHits = new Map();
 const reviewHits = new Map();
 const partnerHits = new Map();
 let AI_INDEX = null;
+const gzCache = new Map();
+const TEXT_EXT = /\.(html|css|js|json|svg|webmanifest|txt)$/i;
+const WIKI_CACHE = new Map();
+const wikiHits = new Map();
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -109,7 +116,7 @@ function securityHeaders() {
       "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
-      "img-src 'self' data: blob: https://upload.wikimedia.org https://commons.wikimedia.org",
+      "img-src 'self' data: blob: https://*.wikimedia.org https://upload.wikimedia.org https://commons.wikimedia.org",
       "media-src 'self' data: blob:",
       "connect-src 'self' https://vi.wikipedia.org https://en.wikipedia.org https://commons.wikimedia.org",
       "frame-ancestors 'self'",
@@ -230,6 +237,63 @@ function backgroundPublic() {
   return d
     ? { isCustom: true, src: '/media/site/' + d.file, updatedAt: d.updatedAt, size: d.size || 0 }
     : { isCustom: false, src: DEFAULT_BACKGROUND, updatedAt: null, size: 0 };
+}
+
+/* Wikipedia tra cứu (API chính thức, có ghi nguồn). Chỉ trả về phần tóm tắt,
+   ảnh đại diện và URL bài gốc — không tự bịa giá vé/giờ mở cửa. */
+function wikiCacheGet(key) {
+  const hit = WIKI_CACHE.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.at > 30 * 60 * 1000) { WIKI_CACHE.delete(key); return null; }
+  return hit.data;
+}
+function wikiCacheSet(key, data) {
+  if (WIKI_CACHE.size > 120) WIKI_CACHE.clear();
+  WIKI_CACHE.set(key, { at: Date.now(), data });
+}
+async function wikiSearch(q, lang) {
+  const l = lang === 'en' ? 'en' : 'vi';
+  const key = l + ':' + q.toLowerCase();
+  const cached = wikiCacheGet(key);
+  if (cached) return cached;
+  const api = new URL('https://' + l + '.wikipedia.org/w/api.php');
+  api.search = new URLSearchParams({
+    action: 'query', format: 'json', origin: '*', redirects: '1',
+    generator: 'search', gsrsearch: q, gsrlimit: '6', gsrnamespace: '0',
+    prop: 'extracts|pageimages|description|info',
+    exintro: '1', explaintext: '1', exchars: '1600',
+    piprop: 'thumbnail', pithumbsize: '520', inprop: 'url'
+  }).toString();
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(api.toString(), {
+      signal: ctl.signal,
+      headers: {
+        'User-Agent': 'MyVIETNAM/3.6 (travel guide; contact: site owner)',
+        'Accept': 'application/json'
+      }
+    });
+    if (!r.ok) throw new Error('wiki-http-' + r.status);
+    const j = await r.json();
+    const pages = (j.query && j.query.pages) || {};
+    const items = Object.keys(pages).map((id) => {
+      const p = pages[id];
+      return {
+        id: String(p.pageid || id),
+        index: p.index || 0,
+        title: String(p.title || ''),
+        description: String(p.description || '').slice(0, 220),
+        extract: String(p.extract || '').replace(/\s+/g, ' ').trim().slice(0, 1400),
+        thumbnail: (p.thumbnail && p.thumbnail.source) || '',
+        url: String(p.fullurl || ('https://' + l + '.wikipedia.org/wiki/' + encodeURIComponent(p.title || ''))),
+        lang: l
+      };
+    }).sort((a, b) => a.index - b.index);
+    const data = { ok: true, query: q, lang: l, fetchedAt: new Date().toISOString(), items };
+    wikiCacheSet(key, data);
+    return data;
+  } finally { clearTimeout(timer); }
 }
 
 function readBody(req, limit) {
@@ -610,6 +674,25 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, backgroundPublic());
     }
 
+    /* Wikipedia: tra cứu công khai, giới hạn nhẹ và cache 30 phút. */
+    if (pathname === '/api/wiki' && req.method === 'GET') {
+      const ip = req.socket.remoteAddress || 'unknown';
+      const now = Date.now();
+      const row = wikiHits.get(ip) || { count: 0, reset: now + 3600000 };
+      if (now > row.reset) { row.count = 0; row.reset = now + 3600000; }
+      row.count++;
+      wikiHits.set(ip, row);
+      if (row.count > 60) return json(res, 429, { error: 'too-many-wiki-requests' });
+      const q = String(new URL(url, 'http://x').searchParams.get('q') || '').trim().slice(0, 120);
+      if (q.length < 2) return json(res, 400, { error: 'query-too-short' });
+      try {
+        const data = await wikiSearch(q, new URL(url, 'http://x').searchParams.get('lang'));
+        return json(res, 200, data);
+      } catch (e) {
+        return json(res, 502, { error: 'wiki-unavailable', detail: String(e.message || e).slice(0, 120) });
+      }
+    }
+
     if (pathname === '/api/admin/background' && req.method === 'GET') {
       if (!auth(req, res, ['admin'])) return;
       return json(res, 200, Object.assign({ ok: true, defaultSrc: DEFAULT_BACKGROUND }, backgroundPublic()));
@@ -721,6 +804,41 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/admin/users' && req.method === 'GET') {
       if (!auth(req, res, ['admin'])) return;
       return json(res, 200, { ok: true, items: UserStore.list() });
+    }
+
+    /* Admin xem check-in của người dùng theo từng nơi (chỉ admin). */
+    if (pathname === '/api/admin/visits' && req.method === 'GET') {
+      if (!auth(req, res, ['admin'])) return;
+      const params = new URL(url, 'http://x').searchParams;
+      const unitFilter = String(params.get('unit') || '').trim();
+      const q = String(params.get('q') || '').trim().toLowerCase();
+      const users = UserStore.list();
+      const items = [];
+      users.forEach((u) => {
+        const rec = UserStore.getVisits(u.id);
+        Object.keys(rec).forEach((unitId) => {
+          const v = rec[unitId] || {};
+          if (unitFilter && unitId !== unitFilter) return;
+          const name = UNIT_NAME.get(unitId) || unitId;
+          if (q && ![u.name, u.email, name, unitId, v.note, v.date].filter(Boolean).join(' ').toLowerCase().includes(q)) return;
+          const photo = String(v.photo || '');
+          items.push({
+            userId: u.id, userName: u.name, userEmail: u.email, userStatus: u.status,
+            unitId, unitName: name, date: v.date || '', note: v.note || '', method: v.method || 'manual',
+            at: v.at || null, updatedAt: v.updatedAt || '',
+            photo: photo && photo.length < 240000 ? photo : '',
+            hasPhoto: !!photo
+          });
+        });
+      });
+      items.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+      const byUnit = {};
+      items.forEach((i) => { byUnit[i.unitId] = (byUnit[i.unitId] || 0) + 1; });
+      return json(res, 200, {
+        ok: true, count: items.length,
+        usersWithVisits: new Set(items.map((i) => i.userId)).size,
+        byUnit, units: UNIT_LIST, items: items.slice(0, 500)
+      });
     }
 
     if (pathname === '/api/admin/users' && req.method === 'POST') {
@@ -1067,11 +1185,37 @@ const server = http.createServer(async (req, res) => {
     fs.readFile(abs, (err, buf) => {
       if (err) { res.writeHead(404, Object.assign({ 'Content-Type': 'text/plain; charset=utf-8' }, securityHeaders())); res.end('404'); return; }
       const ext = path.extname(abs).toLowerCase();
-      res.writeHead(200, Object.assign({
+      const versioned = /[?&]v=/.test(url);
+      const cc = versioned ? 'public, max-age=31536000, immutable'
+        : /\.(html|json)$/i.test(ext) ? 'no-cache'
+        : 'public, max-age=86400';
+      const baseHeaders = Object.assign({
         'Content-Type': MIME[ext] || 'application/octet-stream',
-        'Cache-Control': /\.(html|json)$/.test(ext) ? 'no-cache' : 'public, max-age=3600'
-      }, securityHeaders()));
-      res.end(req.method === 'HEAD' ? undefined : buf);
+        'Cache-Control': cc
+      }, securityHeaders());
+      const send = (payload, gz) => {
+        if (req.method === 'HEAD') { res.writeHead(200, baseHeaders); res.end(); return; }
+        if (gz) {
+          baseHeaders['Content-Encoding'] = 'gzip';
+          baseHeaders['Vary'] = 'Accept-Encoding';
+          baseHeaders['Content-Length'] = payload.length;
+        }
+        res.writeHead(200, baseHeaders);
+        res.end(payload);
+      };
+      const wantsGz = TEXT_EXT.test(ext) && /gzip/.test(req.headers['accept-encoding'] || '');
+      if (!wantsGz) return send(buf, false);
+      let mtime = 0;
+      try { mtime = fs.statSync(abs).mtimeMs; } catch (e) {}
+      const key = abs + ':' + mtime + ':' + buf.length;
+      const cached = gzCache.get(key);
+      if (cached) return send(cached, true);
+      zlib.gzip(buf, { level: 6 }, (e, gz) => {
+        if (e) return send(buf, false);
+        if (gzCache.size > 80) gzCache.clear();
+        gzCache.set(key, gz);
+        send(gz, true);
+      });
     });
   } catch (e) {
     json(res, 500, { error: e.message || 'server-error' });

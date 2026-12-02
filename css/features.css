@@ -1367,3 +1367,78 @@ body.intro-playing{overflow:hidden}
 img.disc-logo{width:30px;height:26px;object-fit:contain;display:block;background:#FFFDF6;border-radius:7px;padding:2px}
 img.story-brand-logo{width:44px;height:36px;object-fit:contain;display:block;background:#FFFDF6;border-radius:9px;padding:2px}
 img.ag-logo{width:48px;height:42px;object-fit:contain;display:block}
+
+/* ==========================================================================
+   3.6 — Hành trình của tôi + chuyển động nhẹ
+   Nguyên tắc: chỉ animate transform/opacity, không animate layout;
+   tôn trọng prefers-reduced-motion.
+   ========================================================================== */
+.hero-journey{
+  display:inline-flex;align-items:center;gap:11px;margin-top:14px;padding:9px 12px 9px 10px;
+  border-radius:16px;border:1px solid rgba(240,214,160,.34);cursor:pointer;text-align:left;
+  background:linear-gradient(120deg,rgba(10,38,40,.72),rgba(20,58,50,.58));
+  color:#F6EFE0;backdrop-filter:blur(8px);
+  box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.hero-journey:hover{transform:translateY(-2px);border-color:rgba(240,214,160,.72);box-shadow:0 16px 38px rgba(0,0,0,.36),0 0 0 1px rgba(240,214,160,.25)}
+.hero-journey:active{transform:translateY(0) scale(.99)}
+.hj-ico{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;font-size:18px;background:rgba(240,214,160,.14);border:1px solid rgba(240,214,160,.28)}
+.hj-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hj-txt b{font-size:12.5px;letter-spacing:.2px;font-weight:700}
+.hj-txt small{font-size:9.5px;color:#B9CEC4;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hj-count{min-width:26px;height:26px;padding:0 7px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#0E2A25;background:linear-gradient(135deg,#F0D6A0,#D9B36A)}
+.hero-journey.has-visits .hj-ico{animation:hjGlow 3.6s ease-in-out infinite}
+@keyframes hjGlow{0%,100%{box-shadow:0 0 0 0 rgba(240,214,160,.0)}50%{box-shadow:0 0 0 6px rgba(240,214,160,.13)}}
+
+/* Hero vào trang */
+.hero-title span{display:inline-block;animation:mvRise .8s cubic-bezier(.2,.8,.2,1) both}
+.hero-title span:nth-child(2){animation-delay:.12s}
+.hero-lead{animation:mvRise .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.hero-sub{animation:mvRise .8s .3s cubic-bezier(.2,.8,.2,1) both}
+.hero-cta-row{animation:mvRise .8s .4s cubic-bezier(.2,.8,.2,1) both}
+.hero-journey{animation:mvRise .8s .48s cubic-bezier(.2,.8,.2,1) both}
+.hero-hint{animation:mvFade 1s .6s ease both}
+@keyframes mvRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes mvFade{from{opacity:0}to{opacity:1}}
+
+/* Nhấn nút chính */
+.hero-cta{position:relative;overflow:hidden}
+.hero-cta::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-130%);animation:mvSheen 5.5s ease-in-out infinite}
+@keyframes mvSheen{0%,62%{transform:translateX(-130%)}82%,100%{transform:translateX(130%)}}
+.hero-cta:hover{box-shadow:0 14px 38px rgba(0,0,0,.35),0 0 0 1px rgba(240,214,160,.3)}
+
+/* Thẻ nội dung: nổi nhẹ khi hover */
+.post-card,.hub-card,.dest-card,.rb-btn,.us-map-open,.p2-act,.p2-lv{will-change:transform}
+.post-card:hover{transform:translateY(-3px)}
+.hub-card:hover,.dest-card:hover{transform:translateY(-3px)}
+.rb-btn:hover{transform:translateY(-2px)}
+.p2-act:hover{transform:translateY(-2px)}
+.p2-lv.is-done{box-shadow:0 0 0 1px rgba(217,179,106,.4),0 8px 22px rgba(0,0,0,.18)}
+
+/* Bản đồ: điểm đã đến nhấp nháy rất nhẹ */
+.p2-map-svg .pm.pm-vis{animation:mvMapPulse 4.2s ease-in-out infinite}
+@keyframes mvMapPulse{0%,100%{opacity:1}50%{opacity:.78}}
+
+/* Modal & drawer mềm hơn */
+#modal:not([hidden]) .modal-card{animation:mvPop .32s cubic-bezier(.2,.9,.25,1) both}
+@keyframes mvPop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.pm-panel{animation:mvPop .34s cubic-bezier(.2,.9,.25,1) both}
+.visit-box{animation:mvPop .3s cubic-bezier(.2,.9,.25,1) both}
+.post-card{animation:mvFade .35s ease both}
+
+/* Ngôi sao/chi tiết nhỏ trong hero */
+.pulse-dot{animation:mvDot 2.2s ease-in-out infinite}
+@keyframes mvDot{0%,100%{box-shadow:0 0 0 0 rgba(240,214,160,.45)}50%{box-shadow:0 0 0 5px rgba(240,214,160,0)}}
+
+@media (max-width:900px){
+  .hero-journey{width:100%;justify-content:flex-start;margin-top:12px}
+  .hj-txt small{max-width:180px}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-title span,.hero-lead,.hero-sub,.hero-cta-row,.hero-journey,.hero-hint,.post-card{animation:none!important}
+  .hero-cta::after,.hero-journey.has-visits .hj-ico,.p2-map-svg .pm.pm-vis,.pulse-dot{animation:none!important}
+  .hero-journey:hover,.post-card:hover,.hub-card:hover,.dest-card:hover,.rb-btn:hover,.p2-act:hover{transform:none!important}
+  #modal:not([hidden]) .modal-card,.pm-panel,.visit-box{animation:none!important}
+}
+@media (max-width:1320px){.nav-btn--posts{display:none}}

@@ -19,6 +19,7 @@
   const VIEWS = Object.assign({
     all: 'Tổng quan', reviews: 'Đánh giá & bình luận', partnerApps: 'Hồ sơ đối tác',
     users: 'Người dùng', notifications: 'Thông báo', music: 'Nhạc theo tỉnh',
+    checkins: 'Check-in người dùng', wiki: 'Wikipedia',
     insights: 'Tourism Insight', appearance: 'Video nền', settings: 'Cài đặt & lưu trữ'
   }, SECTIONS);
   const STATUS = { published: 'Đã đăng', draft: 'Bản nháp', archived: 'Lưu trữ' };
@@ -154,7 +155,7 @@
     const published = posts.filter((p) => p.status === 'published').length;
     const draft = posts.filter((p) => p.status === 'draft').length;
     const missingSource = posts.filter((p) => p.status === 'published' && (!p.sourceUrl || !p.checkedAt)).length;
-    if (view === 'settings') {
+    if (view === 'settings' || view === 'checkins' || view === 'wiki') {
       return '';
     }
     return `
@@ -199,6 +200,7 @@
         <td class="muted">${esc((p.updatedAt || '').slice(0, 10))}</td>
         <td><div class="row-actions">
           <button class="btn btn--sm" data-edit="${esc(p.id)}">Sửa</button>
+          ${p.status === 'published' ? `<a class="btn btn--sm btn--gold" href="../?post=${encodeURIComponent(p.id)}" target="_blank" rel="noopener" title="Mở bài đã duyệt trên trang công khai">Xem bài ↗</a>` : ''}
           ${p.status !== 'published' ? `<button class="btn btn--sm" data-publish="${esc(p.id)}">Đăng</button>` : `<button class="btn btn--sm" data-unpublish="${esc(p.id)}">Ẩn</button>`}
           <button class="btn btn--sm btn--danger" data-del="${esc(p.id)}">Xóa</button>
         </div></td>
@@ -260,6 +262,147 @@
       const d = await api('/api/reviews/' + encodeURIComponent(b.dataset.delReview), { method: 'DELETE' });
       if (d.ok) { toast('Đã xóa đánh giá'); loadReviewsInto(); } else toast('Không xóa được');
     }));
+  }
+
+  /* --------------------------------------------------- check-in người dùng */
+  function checkinsHtml() {
+    return `<div id="ckAdmin" style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;max-width:1120px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0 0 4px;font-family:Georgia,serif">Check-in của người dùng</h2>
+          <p class="muted" style="font-size:11.5px;margin:0">Ai đã đến đâu, ngày nào, ghi chú và ảnh kỷ niệm — chỉ tài khoản admin xem được.</p>
+        </div>
+        <button class="btn btn--sm" id="ckReload">↻ Làm mới</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px">
+        <input id="ckQuery" type="search" placeholder="Tìm người dùng, email, đơn vị, ghi chú..." style="flex:1;min-width:220px">
+        <select id="ckUnit"><option value="">Tất cả đơn vị</option></select>
+      </div>
+      <div id="ckSummary" class="muted" style="font-size:11.5px;margin-bottom:10px">Đang tải check-in...</div>
+      <div id="ckList"></div>
+    </div>`;
+  }
+
+  let ckTimer = null;
+  async function loadCheckins() {
+    const list = document.getElementById('ckList');
+    if (!list) return;
+    const unit = (document.getElementById('ckUnit') || {}).value || '';
+    const q = (document.getElementById('ckQuery') || {}).value || '';
+    const r = await api('/api/admin/visits?unit=' + encodeURIComponent(unit) + '&q=' + encodeURIComponent(q));
+    if (!r.ok) {
+      list.innerHTML = '<p class="muted">Không tải được check-in. Kiểm tra quyền admin.</p>';
+      return;
+    }
+    const items = r.data.items || [];
+    const units = r.data.units || [];
+    const sel = document.getElementById('ckUnit');
+    if (sel && sel.options.length <= 1) {
+      sel.insertAdjacentHTML('beforeend', units.map((u) => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join(''));
+      sel.value = unit;
+    }
+    const summary = document.getElementById('ckSummary');
+    if (summary) summary.textContent = `${r.data.count || 0} check-in · ${r.data.usersWithVisits || 0} người dùng đã ghi hành trình${items.length < (r.data.count || 0) ? ' · hiển thị 500 mục mới nhất' : ''}`;
+    if (!items.length) {
+      list.innerHTML = '<p class="muted" style="padding:14px 0">Chưa có check-in nào khớp bộ lọc.</p>';
+      return;
+    }
+    list.innerHTML = `<table style="min-width:0;width:100%"><thead><tr>
+        <th>Người dùng</th><th>Đơn vị</th><th>Ngày đi</th><th>Cách xác nhận</th><th>Ghi chú</th><th>Ảnh</th><th>Cập nhật</th>
+      </tr></thead><tbody>${items.map((x) => `<tr>
+        <td><b>${esc(x.userName || 'Ẩn danh')}</b><div class="muted" style="font-size:10px">${esc(x.userEmail || '')}${x.userStatus === 'banned' ? ' · đã khóa' : ''}</div></td>
+        <td>${esc(x.unitName)}<div class="muted" style="font-size:10px">${esc(x.unitId)}</div></td>
+        <td class="muted">${esc(x.date || '—')}</td>
+        <td><span class="tag ${x.method === 'gps' ? 'published' : 'draft'}">${x.method === 'gps' ? 'GPS' : 'Tự khai'}</span></td>
+        <td style="max-width:260px">${x.note ? esc(x.note).slice(0, 220) : '<span class="muted">—</span>'}</td>
+        <td>${x.photo ? `<a href="${esc(x.photo)}" target="_blank" rel="noopener"><img src="${esc(x.photo)}" alt="Ảnh check-in" style="width:52px;height:40px;object-fit:cover;border-radius:8px"></a>` : (x.hasPhoto ? '<span class="muted">ảnh lớn</span>' : '<span class="muted">—</span>')}</td>
+        <td class="muted" style="font-size:10px">${esc((x.updatedAt || '').replace('T', ' ').slice(0, 16))}</td>
+      </tr>`).join('')}</tbody></table>`;
+
+    const input = document.getElementById('ckQuery');
+    if (input && !input._wired) {
+      input._wired = true;
+      input.addEventListener('input', () => { clearTimeout(ckTimer); ckTimer = setTimeout(loadCheckins, 320); });
+    }
+    const unitSel = document.getElementById('ckUnit');
+    if (unitSel && !unitSel._wired) { unitSel._wired = true; unitSel.addEventListener('change', loadCheckins); }
+    const reload = document.getElementById('ckReload');
+    if (reload) reload.onclick = loadCheckins;
+  }
+
+  /* ----------------------------------------------------------- Wikipedia */
+  function wikiHtml() {
+    return `<div style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;max-width:1120px">
+      <h2 style="margin:0 0 4px;font-family:Georgia,serif">Tra cứu Wikipedia</h2>
+      <p class="muted" style="font-size:11.5px;margin:0 0 12px">Lấy tóm tắt, ảnh và liên kết bài gốc từ API Wikipedia chính thức. Kết quả chỉ là <b>bản nháp</b> — bạn vẫn phải kiểm tra, ghi ngày/người kiểm tra rồi mới đăng.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="wikiQuery" type="search" placeholder="Ví dụ: Chùa Thiên Mụ, Phố cổ Hội An, Bún bò Huế..." style="flex:1;min-width:240px" autocomplete="off">
+        <select id="wikiLang"><option value="vi">Tiếng Việt</option><option value="en">English</option></select>
+        <button class="btn btn--primary" id="wikiGo">Tra cứu</button>
+      </div>
+      <div id="wikiStatus" class="muted" style="font-size:11.5px;margin:12px 0">Nhập từ khóa để bắt đầu.</div>
+      <div id="wikiResults"></div>
+    </div>`;
+  }
+
+  function wikiToDraft(item) {
+    const body = [item.extract, '', 'Nguồn: Wikipedia (' + item.lang + ') — ' + item.url].join('\n');
+    openEditor({
+      section: 'guides', status: 'draft', title: item.title,
+      summary: item.description || item.extract.slice(0, 180),
+      body,
+      sourceTitle: 'Wikipedia (' + item.lang.toUpperCase() + ')',
+      sourceUrl: item.url,
+      image: item.thumbnail || '',
+      tags: ['wikipedia'],
+      notes: 'Tạo từ API Wikipedia ngày ' + new Date().toISOString().slice(0, 10) + '. Cần kiểm tra lại thông tin và ghi ngày/người kiểm tra trước khi đăng.'
+    });
+  }
+
+  async function runWikiSearch() {
+    const q = (document.getElementById('wikiQuery') || {}).value || '';
+    const lang = (document.getElementById('wikiLang') || {}).value || 'vi';
+    const status = document.getElementById('wikiStatus');
+    const out = document.getElementById('wikiResults');
+    if (!q.trim()) { if (status) status.textContent = 'Nhập từ khóa trước.'; return; }
+    if (status) status.textContent = 'Đang gọi API Wikipedia...';
+    if (out) out.innerHTML = '';
+    const r = await api('/api/wiki?q=' + encodeURIComponent(q.trim()) + '&lang=' + encodeURIComponent(lang), {}, 12000);
+    if (!r.ok) {
+      if (status) status.textContent = 'Không tra cứu được Wikipedia: ' + (r.data.error || r.status) + '. Thử lại sau.';
+      return;
+    }
+    const items = r.data.items || [];
+    if (status) status.textContent = items.length ? `${items.length} kết quả · cập nhật ${(r.data.fetchedAt || '').replace('T', ' ').slice(0, 16)}` : 'Không tìm thấy bài phù hợp.';
+    if (!items.length) return;
+    out.innerHTML = items.map((x, i) => `<article style="display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px">
+      ${x.thumbnail ? `<img src="${esc(x.thumbnail)}" alt="" loading="lazy" style="width:96px;height:72px;object-fit:cover;border-radius:9px;flex:0 0 96px">` : ''}
+      <div style="min-width:0;flex:1">
+        <strong style="font-size:13px">${esc(x.title)}</strong>
+        ${x.description ? `<div class="muted" style="font-size:10.5px">${esc(x.description)}</div>` : ''}
+        <p style="margin:6px 0 8px;font-size:11.5px;line-height:1.6;color:var(--muted)">${esc(x.extract.slice(0, 330))}${x.extract.length > 330 ? '…' : ''}</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn--sm btn--gold" data-wiki-draft="${i}">✍️ Tạo bài nháp</button>
+          <a class="btn btn--sm" href="${esc(x.url)}" target="_blank" rel="noopener">Mở Wikipedia ↗</a>
+        </div>
+      </div>
+    </article>`).join('');
+    out.querySelectorAll('[data-wiki-draft]').forEach((b) => {
+      b.onclick = () => {
+        const item = items[Number(b.dataset.wikiDraft)];
+        if (item) { wikiToDraft(item); toast('Đã điền bản nháp từ Wikipedia — kiểm tra rồi lưu.'); }
+      };
+    });
+  }
+
+  function wireWiki() {
+    const go = document.getElementById('wikiGo');
+    const q = document.getElementById('wikiQuery');
+    if (go && !go._wired) { go._wired = true; go.onclick = runWikiSearch; }
+    if (q && !q._wired) {
+      q._wired = true;
+      q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runWikiSearch(); } });
+    }
   }
 
   function partnerAppsHtml() {
@@ -518,14 +661,20 @@
             ? 'Thêm nhạc riêng cho từng tỉnh; phát thay nhạc miền khi mở tỉnh'
             : view === 'appearance'
               ? 'Đổi video nền mở đầu/làm nền cho toàn bộ website'
+              : view === 'checkins'
+                ? 'Người dùng đã check-in ở đâu, ngày nào, ghi chú và ảnh'
+                : view === 'wiki'
+                  ? 'Tra cứu Wikipedia và tạo bản nháp có nguồn'
             : 'Quản lý bài đăng theo từng phần · chỉ bài published mới hiển thị công khai';
     $$('.side-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.view === view));
     $$('[data-count]').forEach((el) => { el.textContent = countBy(el.dataset.count); });
     $('#cntAll').textContent = posts.length;
     $('#stats').innerHTML = statsHtml();
-    const panelView = ['settings', 'insights', 'reviews', 'partnerApps', 'users', 'notifications', 'music', 'appearance'].includes(view);
+    const panelView = ['settings', 'insights', 'reviews', 'partnerApps', 'users', 'notifications', 'music', 'appearance', 'checkins', 'wiki'].includes(view);
     $('#stats').hidden = panelView;
     $('#listWrap').hidden = panelView;
+    const tb = document.querySelector('.toolbar');
+    if (tb) tb.hidden = panelView;
     if (panelView) {
       const oldPanel = $('#settingsPanel'); if (oldPanel) oldPanel.remove();
       $('#stats').insertAdjacentHTML('afterend', '<div id="settingsPanel"></div>');
@@ -537,6 +686,8 @@
         : view === 'users' ? usersHtml()
         : view === 'notifications' ? notificationsHtml()
         : view === 'music' ? musicHtml()
+        : view === 'checkins' ? checkinsHtml()
+        : view === 'wiki' ? wikiHtml()
         : appearanceHtml();
       if (view === 'reviews') loadReviewsInto();
       if (view === 'partnerApps') loadPartnerApps();
@@ -544,6 +695,8 @@
       if (view === 'notifications') loadNotifications();
       if (view === 'music') loadMusic();
       if (view === 'appearance') loadAppearance();
+      if (view === 'checkins') loadCheckins();
+      if (view === 'wiki') wireWiki();
       $$('#settingsPanel [id^=btn]').forEach((b) => {
         if (b.id === 'btnExport2') b.onclick = exportJson;
         if (b.id === 'btnImport2') b.onclick = () => $('#importFile').click();
@@ -646,7 +799,7 @@
     if (!r.ok) { toast('Không cập nhật được.'); return; }
     posts = (await api('/api/content?all=1')).data.posts || posts;
     render();
-    toast(p.status === 'published' ? 'Đã đăng bài.' : 'Đã ẩn bài.');
+    toast(p.status === 'published' ? 'Đã đăng — bấm “Xem bài ↗” hoặc vào Thêm → Bài viết trên trang chủ.' : 'Đã ẩn bài.');
   }
 
   function exportJson() {

@@ -59,6 +59,8 @@
       <button class="side-btn" data-view="partnerApps">🏷 Hồ sơ đối tác</button>
       <button class="side-btn" data-view="contributions">✍️ Đóng góp <span class="pill" data-count="contributions">0</span></button>
       <button class="side-btn" data-view="reviews">⭐ Đánh giá</button>
+      <button class="side-btn" data-view="checkins" data-admin-only>📍 Check-in người dùng</button>
+      <button class="side-btn" data-view="wiki">🔎 Wikipedia</button>
       <button class="side-btn" data-view="users" data-admin-only>👥 Người dùng</button>
       <button class="side-btn" data-view="notifications">🔔 Thông báo <span class="pill" id="cntNotif">0</span></button>
       <button class="side-btn" data-view="music">🎵 Nhạc theo tỉnh</button>
@@ -228,6 +230,6 @@
 <div class="toast" id="toast" role="status"></div>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}</script>
 <script src="../js/insights.js?v=1"></script>
-<script src="cms.js?v=13"></script>
+<script src="cms.js?v=15"></script>
 </body>
 </html>

@@ -20,6 +20,7 @@
   const lang = () => (window.I18N ? window.I18N.lang : 'vi');
   const t = (k) => (T[lang()] && T[lang()][k]) || T.vi[k];
   let overlay = null, content = null, posts = [], view = 'all', q = '';
+  const deepPost = new URLSearchParams(location.search).get('post') || '';
 
   async function load() {
     try {
@@ -89,13 +90,17 @@
     await load();
     overlay.hidden = false;
     document.body.classList.add('posts-open');
-    renderList();
+    if (deepPost && posts.some((p) => p.id === deepPost)) openDetail(deepPost);
+    else renderList();
   }
 
   function close() {
     if (!overlay) return;
     overlay.hidden = true;
     document.body.classList.remove('posts-open');
+    if (deepPost && location.search.indexOf('post=') >= 0) {
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    }
   }
 
   function sectionsWithPosts() {
@@ -211,5 +216,12 @@
     });
   }
 
-  window.CmsPublic = { open, close, contribute: openContribute };
+  /* Link trực tiếp từ CMS: /?post=<id> mở đúng bài đã duyệt. */
+  if (deepPost) {
+    const boot = () => setTimeout(() => { try { open(); } catch (e) {} }, 250);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+
+  window.CmsPublic = { open, close, contribute: openContribute, openDetail: (id) => { build(); overlay.hidden = false; document.body.classList.add('posts-open'); load().then(() => openDetail(id)); } };
 })();

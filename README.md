@@ -4,6 +4,14 @@ Web HTML/CSS/JS thuần + server Node tối giản (không framework), dựng th
 **“Chạm vào từng miền di sản — Khám phá Việt Nam theo cách của riêng bạn”**,
 đã cập nhật **cẩm nang 34 đơn vị hành chính** (Nghị quyết 202/2025/QH15, hiệu lực 01/7/2025).
 
+## Mới trong 3.6
+- **Hiệu năng**: video nền 5.3 MB, gzip + cache dài hạn cho CSS/JS, ảnh cẩm nang lazy-load.
+- **Bài đã duyệt**: CMS có nút “Xem bài ↗” và liên kết trực tiếp `/?post=<id>`; mục **Bài viết** trên topbar.
+- **Hành trình của tôi**: nút Hành trình + thẻ trong hero, xem bản đồ đã đi, nhật ký, ảnh và thành tích.
+- **Chuyển động**: animation nhẹ cho hero/thẻ/modal/bản đồ, có `prefers-reduced-motion`.
+- **Wikipedia**: CMS tra cứu API Wikipedia (vi/en), tạo bài nháp kèm nguồn; CSP cho ảnh Wikimedia.
+- **Admin check-in**: xem ai đã đến đâu, ngày, ghi chú, ảnh; lọc theo đơn vị/từ khóa (chỉ admin).
+
 ## Cách chạy
 
 ```bash

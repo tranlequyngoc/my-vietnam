@@ -1,12 +1,12 @@
 /* Service Worker — My VIETNAM 2.0 (K1 Offline Explorer)
    Chiến lược: cache-first cho tài nguyên tĩnh; network-first cho điều hướng HTML.
    Bản demo cache lõi + gói offline do người dùng chọn tải. */
-const CACHE_NAME = 'myvietnam-v2-' + '20261202j';
+const CACHE_NAME = 'myvietnam-v2-' + '20261202k';
 const CORE_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './css/style.css?v=12',
-  './css/features.css?v=44',
+  './css/features.css?v=45',
   './css/home-2026.css?v=20',
   './css/auth.css?v=2',
   './img/icon.svg',
@@ -31,12 +31,12 @@ const CORE_ASSETS = [
   './js/photos.js?v=9',
   './js/audio.js?v=8',
   './js/music.js?v=14',
-  './js/app.js?v=36',
+  './js/app.js?v=37',
   './js/auth.js?v=2',
   './js/img-fallback.js?v=1',
   './js/chat.js?v=20',
   './js/qr.js?v=12',
-  './js/passport2.js?v=13',
+  './js/passport2.js?v=14',
   './js/story-data.js?v=14',
   './js/story-34-content.js?v=1',
   './js/story-34-merge.js?v=1',
@@ -54,9 +54,9 @@ const CORE_ASSETS = [
   './js/compare.js?v=1',
   './js/topics.js?v=1',
   './js/dashboard.js?v=4',
-  './js/i18n.js?v=5',
+  './js/i18n.js?v=6',
   './js/rich-guide.js?v=8',
-  './js/cms-public.js?v=1',
+  './js/cms-public.js?v=2',
   './js/knowledge-graph.js?v=1',
   './js/feasibility.js?v=1',
   './js/insights.js?v=1',

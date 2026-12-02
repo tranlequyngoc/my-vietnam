@@ -1391,7 +1391,14 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
 
   function updateStampCount() {
     const n = (window.Passport2 && window.Passport2.count) ? window.Passport2.count() : state.stamps.length;
-    $('#stampCount').textContent = n;
+    const pill = $('#stampCount');
+    if (pill) pill.textContent = n;
+    const jc = $('#journeyCount');
+    if (jc) jc.textContent = n;
+    const jn = $('#journeyNote');
+    if (jn) jn.textContent = n ? `Đã ghi lại ${n} điểm đến · xem bản đồ & nhật ký` : 'Chưa có điểm đến nào';
+    const hj = $('.hero-journey');
+    if (hj) hj.classList.toggle('has-visits', n > 0);
   }
 
   function renderPassport() {
@@ -1655,7 +1662,7 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
     document.addEventListener('click', (e) => {
       const b = e.target.closest('[data-action]');
       if (!b) return;
-      if (b.dataset.action === 'open-passport') { renderPassport(); openDrawer('#passport'); }
+      if (b.dataset.action === 'open-passport' || b.dataset.action === 'open-journey') { renderPassport(); openDrawer('#passport'); }
       if (b.dataset.action === 'open-bingo') { renderBingoDrawer(); openDrawer('#bingoDrawer'); }
       if (b.dataset.action === 'open-gallery') { renderGallery(null); openDrawer('#gallery'); }
       if (b.dataset.action === 'open-chat') window.Chat && window.Chat.open();

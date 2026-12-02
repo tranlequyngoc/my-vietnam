@@ -218,7 +218,7 @@
     const img = cardImage(r);
     const sub = r.tagline || r.description || r.address || '';
     return `<button type="button" class="rg-card" data-rg-record="${esc(r.id)}">
-      ${img ? `<img src="${esc(img)}" alt="${esc(r.name)}" decoding="async">` : `<span class="rg-card-ph" aria-hidden="true">${r.kind === 'food' ? '🍜' : r.kind === 'accommodation' ? '🛏' : '▣'}</span>`}
+      ${img ? `<img src="${esc(img)}" alt="${esc(r.name)}" loading="lazy" decoding="async">` : `<span class="rg-card-ph" aria-hidden="true">${r.kind === 'food' ? '🍜' : r.kind === 'accommodation' ? '🛏' : '▣'}</span>`}
       <span class="rg-card-body">
         <span class="rg-badge">${esc(kindLabel(r))}</span>
         <strong>${esc(lang() === 'en' && r.nameEn ? r.nameEn : r.name)}</strong>
@@ -290,7 +290,7 @@
       || (r.description ? `<section class="rg-sec"><p>${esc(r.description)}</p></section>` : '');
     const gallery = (wikiImgs.length ? wikiImgs : docImgs).slice(0, 4).map((im) => `
       <figure class="rg-photo">
-        <img src="${esc(im.url)}" alt="${esc(im.caption || name)}" loading="lazy">
+        <img src="${esc(im.url)}" alt="${esc(im.caption || name)}" loading="lazy" decoding="async">
         <figcaption>${esc(im.creator || '')}${im.license ? ' · ' + esc(im.license) : ''}${im.sourceUrl ? ` · <a href="${esc(im.sourceUrl)}" target="_blank" rel="noopener">Wikimedia</a>` : ''}${im.unverified ? ' · <b>chưa xác minh quyền</b>' : ''}</figcaption>
       </figure>`).join('');
     const wiki = r.wiki || {};
@@ -306,7 +306,7 @@
       <div class="rg-detail">
         <button type="button" class="rg-back" data-rg-back>${esc(t('back'))}</button>
         <div class="rg-detail-hero">
-          ${img ? `<img src="${esc(img.url)}" alt="${esc(name)}">` : `<span class="rg-detail-ph" aria-hidden="true">▣</span>`}
+          ${img ? `<img src="${esc(img.url)}" alt="${esc(name)}" loading="lazy" decoding="async">` : `<span class="rg-detail-ph" aria-hidden="true">▣</span>`}
           <div class="rg-detail-head">
             <span class="rg-badge">${esc(kindLabel(r))}</span>
             <h2>${esc(name)}</h2>

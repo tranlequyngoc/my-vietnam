@@ -10,7 +10,7 @@
   var KEY = 'myvietnam.lang';
   var DICT = {
     vi: {
-      'nav.discover': 'Khám phá', 'nav.story': 'Câu chuyện', 'nav.passport': 'Hộ chiếu',
+      'nav.discover': 'Khám phá', 'nav.story': 'Câu chuyện', 'nav.passport': 'Hộ chiếu', 'nav.journey': 'Hành trình',
       'nav.more': 'Thêm', 'nav.ai': 'Hỏi My VIETNAM AI', 'nav.timeline': 'Dòng thời gian',
       'nav.photospot': 'Góc ảnh', 'nav.gallery': 'Thắng cảnh', 'nav.bingo': 'Bingo',
       'nav.planner': 'Lập lịch trình', 'nav.budget': 'Dự toán', 'nav.mapstudio': 'My Map Studio',
@@ -33,7 +33,7 @@
       'common.noData': 'chưa có dữ liệu', 'common.englishPending': 'Bản dịch tiếng Anh đang cập nhật — đang hiển thị nội dung tiếng Việt.'
     },
     en: {
-      'nav.discover': 'Discover', 'nav.story': 'Story', 'nav.passport': 'Passport',
+      'nav.discover': 'Discover', 'nav.story': 'Story', 'nav.passport': 'Passport', 'nav.journey': 'Journey',
       'nav.more': 'More', 'nav.ai': 'Ask My VIETNAM AI', 'nav.timeline': 'Timeline',
       'nav.photospot': 'Photo spots', 'nav.gallery': 'Landscapes', 'nav.bingo': 'Bingo',
       'nav.planner': 'Trip planner', 'nav.budget': 'Budget', 'nav.mapstudio': 'My Map Studio',

@@ -80,7 +80,10 @@
     });
     if (newly.length) {
       store.set('achievements', achievements);
-      newly.forEach((l) => toast('Mở khoá thành tích: ' + l.name + ' · ' + l.vi, true));
+      newly.forEach((l) => {
+        const extra = l.kind === 'units' ? ' — mở “Hành trình” để xem lại bản đồ, nhật ký và ảnh chuyến đi.' : '';
+        toast('Mở khoá thành tích: ' + l.name + ' · ' + l.vi + extra, true);
+      });
     }
     return newly;
   }
