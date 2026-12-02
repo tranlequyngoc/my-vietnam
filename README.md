@@ -24,7 +24,8 @@ node server.js               # http://127.0.0.1:8788/
 
 - `HOST`/`PORT` do hosting cấp; `MYVIETNAM_DATA_DIR` trỏ tới volume bền vững.
 - Xem hướng dẫn triển khai đầy đủ tại [docs/DEPLOY.md](docs/DEPLOY.md).
-- Triển khai cloud (Render/Railway/Fly/Oracle, URL cố định + volume bền vững): [docs/DEPLOY-CLOUD.md](docs/DEPLOY-CLOUD.md). Có sẵn `render.yaml`, `railway.toml`, `Dockerfile`.
+- **0 đồng/tháng:** alwaysdata Free (1 GB disk, Node.js, không cần thẻ) — xem [docs/DEPLOY-FREE.md](docs/DEPLOY-FREE.md).
+- Triển khai cloud trả phí thấp (Render/Railway/Fly/Oracle): [docs/DEPLOY-CLOUD.md](docs/DEPLOY-CLOUD.md). Có sẵn `render.yaml`, `railway.toml`, `Dockerfile`.
 - Fallback máy cá nhân: `pm2 start ecosystem.config.js && pm2 save` (kèm ngrok Static Domain).
 - Không còn chế độ CMS lưu tạm trong localStorage: mọi dữ liệu người dùng đi qua server.
 
