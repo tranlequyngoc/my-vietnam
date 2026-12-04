@@ -1,13 +1,14 @@
 /* Service Worker — My VIETNAM 2.0 (K1 Offline Explorer)
    Chiến lược: cache-first cho tài nguyên tĩnh; network-first cho điều hướng HTML.
    Bản demo cache lõi + gói offline do người dùng chọn tải. */
-const CACHE_NAME = 'myvietnam-v2-' + '20261202k';
+const CACHE_NAME = 'myvietnam-v2-' + '20261204c';
 const CORE_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './css/style.css?v=12',
   './css/features.css?v=45',
-  './css/home-2026.css?v=20',
+  './css/home-2026.css?v=21',
+  './css/design-2026.css?v=6',
   './css/auth.css?v=2',
   './img/icon.svg',
   './img/logo-mark.png',
@@ -31,7 +32,7 @@ const CORE_ASSETS = [
   './js/photos.js?v=9',
   './js/audio.js?v=8',
   './js/music.js?v=14',
-  './js/app.js?v=37',
+  './js/app.js?v=39',
   './js/auth.js?v=2',
   './js/img-fallback.js?v=1',
   './js/chat.js?v=20',
@@ -40,7 +41,7 @@ const CORE_ASSETS = [
   './js/story-data.js?v=14',
   './js/story-34-content.js?v=1',
   './js/story-34-merge.js?v=1',
-  './js/story.js?v=13',
+  './js/story.js?v=14',
   './js/discovery.js?v=14',
   './js/photo-spots.js?v=12',
   './js/photospot.js?v=13',
@@ -55,7 +56,7 @@ const CORE_ASSETS = [
   './js/topics.js?v=1',
   './js/dashboard.js?v=4',
   './js/i18n.js?v=6',
-  './js/rich-guide.js?v=8',
+  './js/rich-guide.js?v=9',
   './js/cms-public.js?v=2',
   './js/knowledge-graph.js?v=1',
   './js/feasibility.js?v=1',

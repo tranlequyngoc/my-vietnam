@@ -278,9 +278,10 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
       }, fillDefs);
       const region = REGION[UNITS[k].region] || REGION.bac;
       el('rect', { width: 1, height: 1, fill: region.base }, pat);
-      const img = el('image', { href: unitPhoto(k), width: 1, height: 1, preserveAspectRatio: 'xMidYMid slice', opacity: 0.97 }, pat);
+      const img = el('image', { href: unitPhoto(k), width: 1, height: 1, preserveAspectRatio: 'xMidYMid slice', opacity: 0.68 }, pat);
       img.setAttributeNS('http://www.w3.org/1999/xlink', 'href', unitPhoto(k));
-      el('rect', { width: 1, height: 1, fill: '#071E22', opacity: 0.14 }, pat);
+      el('rect', { width: 1, height: 1, fill: region.base, opacity: 0.20 }, pat);
+      el('rect', { width: 1, height: 1, fill: '#071E22', opacity: 0.10 }, pat);
     });
     const land = el('g', { class: 'land-mass' }, svg);
     MAP.provinces.forEach((p) => {
@@ -1399,6 +1400,8 @@ let pinLayer, routeLayer, poiLayer, photoLayer;
     if (jn) jn.textContent = n ? `Đã ghi lại ${n} điểm đến · xem bản đồ & nhật ký` : 'Chưa có điểm đến nào';
     const hj = $('.hero-journey');
     if (hj) hj.classList.toggle('has-visits', n > 0);
+    const dc = $('#dockJourneyCount');
+    if (dc) { dc.textContent = n; dc.hidden = !n; }
   }
 
   function renderPassport() {

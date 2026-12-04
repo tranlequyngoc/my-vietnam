@@ -312,6 +312,7 @@
             <h2>${esc(name)}</h2>
             ${tagline ? `<p>${esc(tagline)}</p>` : ''}
           </div>
+          ${img ? `<span class="rg-hero-credit">${esc(img.creator || 'Ảnh tư liệu')}${img.license ? ' · ' + esc(img.license) : ''}${img.unverified ? ' · chưa xác minh quyền' : ''}</span>` : ''}
         </div>
         ${enNote}
         ${trustBlock(r)}

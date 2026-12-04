@@ -4,6 +4,13 @@ Web HTML/CSS/JS thuần + server Node tối giản (không framework), dựng th
 **“Chạm vào từng miền di sản — Khám phá Việt Nam theo cách của riêng bạn”**,
 đã cập nhật **cẩm nang 34 đơn vị hành chính** (Nghị quyết 202/2025/QH15, hiệu lực 01/7/2025).
 
+## Mới trong 3.7
+- **Design system**: token màu/khoảng cách/bán kính/đổ bóng, surface thống nhất cho hub, modal, drawer, story và cẩm nang.
+- **Bản đồ là tâm điểm**: ảnh phủ dịu hơn, phủ màu miền, chú giải 3 miền + Hoàng Sa/Trường Sa, zoom hiện khi rê chuột.
+- **Story như triển lãm**: số chương lớn, drop cap, câu dẫn viền vàng, bảng trưng bày dọc, nguồn ảnh trên bìa.
+- **Cẩm nang**: ảnh chủ đạo lớn hơn, nhãn tác giả/giấy phép ngay trên ảnh.
+- **Hiển thị**: tối ưu 1280×720 và 1024×768; mobile có dock điều hướng 4 mục.
+
 ## Mới trong 3.6
 - **Hiệu năng**: video nền 5.3 MB, gzip + cache dài hạn cho CSS/JS, ảnh cẩm nang lazy-load.
 - **Bài đã duyệt**: CMS có nút “Xem bài ↗” và liên kết trực tiếp `/?post=<id>`; mục **Bài viết** trên topbar.

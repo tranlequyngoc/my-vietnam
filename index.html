@@ -10,7 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=12">
 <link rel="stylesheet" href="css/features.css?v=45">
-<link rel="stylesheet" href="css/home-2026.css?v=20">
+<link rel="stylesheet" href="css/home-2026.css?v=21">
+<link rel="stylesheet" href="css/design-2026.css?v=6">
 <link rel="stylesheet" href="css/auth.css?v=2">
 <script src="js/img-fallback.js?v=1"></script>
 <link rel="prefetch" href="js/data-guides/hue.js?v=5">
@@ -44,9 +45,6 @@
     </button>
     <button class="nav-btn" data-action="open-story-picker" aria-label="Câu chuyện">
       <span class="nav-ico">▤</span><span class="nav-label" data-i18n="nav.story">Câu chuyện</span>
-    </button>
-    <button class="nav-btn nav-btn--guide" onclick="window.RichGuide && window.RichGuide.open('hue')" aria-label="Cẩm nang địa phương">
-      <span class="nav-ico">📖</span><span class="nav-label">Cẩm nang</span>
     </button>
     <button class="nav-btn nav-btn--posts" onclick="window.CmsPublic && window.CmsPublic.open()" aria-label="Bài viết đã duyệt">
       <span class="nav-ico">📰</span><span class="nav-label">Bài viết</span>
@@ -148,6 +146,18 @@
 
     <!-- Thẻ ảnh thắng cảnh bay trên bản đồ (định vị bằng js/app.js) -->
     <div class="map-hero" id="mapHero"></div>
+
+    <!-- Chú giải: bản đồ là tâm điểm, chú giải chỉ hỗ trợ đọc -->
+    <aside class="map-legend" aria-label="Chú giải bản đồ">
+      <p class="ml-kicker">Bản đồ số · 34 đơn vị</p>
+      <div class="ml-regions">
+        <span><i class="ml-dot ml-bac"></i>Miền Bắc</span>
+        <span><i class="ml-dot ml-trung"></i>Miền Trung</span>
+        <span><i class="ml-dot ml-nam"></i>Miền Nam</span>
+      </div>
+      <p class="ml-islands"><i class="ml-ring"></i>QĐ. Hoàng Sa · Trường Sa <small>vị trí ước lược</small></p>
+      <p class="ml-note">Lăn chuột / nhấp đúp để phóng · màu theo miền</p>
+    </aside>
   </div>
 
   <!-- Hero / intro -->
@@ -329,6 +339,13 @@
 <script src="js/data-34b.js?v=8"></script>
 <script src="js/data-34c.js?v=8"></script>
 <script src="js/data-34d.js?v=8"></script>
+<nav class="mobile-dock" aria-label="Điều hướng nhanh trên điện thoại">
+  <button type="button" data-action="open-discovery"><span class="md-ico" aria-hidden="true">✦</span><span>Khám phá</span></button>
+  <button type="button" data-action="open-story-picker"><span class="md-ico" aria-hidden="true">▤</span><span>Câu chuyện</span></button>
+  <button type="button" class="md-ai" data-action="open-chat"><span class="md-ico" aria-hidden="true">✦</span><span>Hỏi AI</span></button>
+  <button type="button" data-action="open-journey"><span class="md-ico" aria-hidden="true">🧭</span><span>Hành trình</span><i class="md-count" id="dockJourneyCount" hidden>0</i></button>
+</nav>
+
 <script src="js/data-hue.js?v=1"></script>
 <script src="js/data-demo.js?v=1"></script>
 <script src="js/data-guides/hue.js?v=5"></script>
@@ -339,7 +356,7 @@
 <script src="js/photos.js?v=9"></script>
 <script src="js/audio.js?v=8"></script>
 <script src="js/music.js?v=14"></script>
-<script src="js/app.js?v=37"></script>
+<script src="js/app.js?v=39"></script>
 <script src="js/auth.js?v=2"></script>
 <script src="js/chat.js?v=20"></script>
 <script src="js/qr.js?v=12"></script>
@@ -347,7 +364,7 @@
 <script src="js/story-data.js?v=14"></script>
 <script src="js/story-34-content.js?v=1"></script>
 <script src="js/story-34-merge.js?v=1"></script>
-<script src="js/story.js?v=13"></script>
+<script src="js/story.js?v=14"></script>
 <script src="js/discovery.js?v=14"></script>
 <script src="js/photo-spots.js?v=12"></script>
 <script src="js/photospot.js?v=13"></script>
@@ -364,7 +381,7 @@
 <script src="js/unit-photos.js?v=1"></script>
 <script src="js/data-guides/manifest.js?v=5"></script>
 <script src="js/i18n.js?v=6"></script>
-<script src="js/rich-guide.js?v=8"></script>
+<script src="js/rich-guide.js?v=9"></script>
 <script src="js/cms-public.js?v=2"></script>
 <script src="js/knowledge-graph.js?v=1"></script>
 <script src="js/feasibility.js?v=1"></script>

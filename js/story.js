@@ -106,7 +106,10 @@
         <button class="story-prev" data-story-prev>‹ Trước</button>
         <button class="story-tts" data-story-tts aria-pressed="false">🔊 Nghe thuyết minh</button>
         <button class="story-next" data-story-next>Chương tiếp theo ›</button>
-      </footer>`;
+      </footer>
+      <aside class="story-plate" aria-hidden="true">
+        <span>MY VIETNAM</span><i></i><b data-story-plate-no></b><span>HỒ SƠ DI SẢN</span>
+      </aside>`;
     document.body.appendChild(player);
 
     player.querySelectorAll('[data-story-close]').forEach((b) => b.addEventListener('click', close));
@@ -174,6 +177,8 @@
   function render() {
     const st = currentStory();
     if (!st) return;
+    const plateNo = player.querySelector('[data-story-plate-no]');
+    if (plateNo) plateNo.textContent = String(st.no || '').padStart(2, '0');
     const bg = player.querySelector('.story-bg');
     const content = player.querySelector('[data-story-content]');
     const foot = player.querySelector('[data-story-foot]');
@@ -195,6 +200,7 @@
             <span>Có thuyết minh tiếng Việt</span>
             <span>${esc(st.chapters[0].name || '')}</span>
           </div>
+          <p class="story-cover-credit">Ảnh bìa: ${esc(cover.credit || 'Wikimedia Commons')}</p>
           <button class="story-begin" data-story-begin>▶ Bắt đầu hành trình khám phá</button>
         </div>`;
       content.querySelector('[data-story-begin]').addEventListener('click', () => { cur.mode = 'chapter'; cur.index = 0; render(); });
@@ -227,7 +233,7 @@
       </div>` : '';
 
     content.innerHTML = `
-      <article class="story-chapter" data-ch="${cur.index}">
+      <article class="story-chapter" data-ch="${cur.index}" data-ch-label="${String(cur.index + 1).padStart(2, '0')}">
         <p class="story-kicker">${esc(ch.kicker)} · ${cur.index + 1}/${st.chapters.length} — ${esc(st.title)}</p>
         <h2>${esc(ch.title)}</h2>
         <p class="story-lead">${esc(ch.lead)}</p>
